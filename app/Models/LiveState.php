@@ -17,6 +17,9 @@ class LiveState extends Model
     /** Layar standby output full: background tema (perilaku lama), hitam polos, atau foto. */
     public const STANDBY_MODES = ['theme', 'black', 'image'];
 
+    /** Background output full saat tayang: tema (perilaku lama) atau hitam polos tanpa judul misa. */
+    public const FULL_BG_MODES = ['theme', 'black'];
+
     protected $fillable = [
         'mass_id', 'item_index', 'block_index', 'mode', 'paused',
         'preset', 'align', 'badge', 'theme_id', 'quick', 'updated_by',
@@ -94,10 +97,25 @@ class LiveState extends Model
         }
     }
 
+    public static function fullBackground(): string
+    {
+        $mode = (string) LiveSettings::get('full_background', 'theme');
+
+        return in_array($mode, self::FULL_BG_MODES, true) ? $mode : 'theme';
+    }
+
+    public static function setFullBackground(string $mode): void
+    {
+        if (in_array($mode, self::FULL_BG_MODES, true)) {
+            LiveSettings::set(['full_background' => $mode]);
+        }
+    }
+
     public function payload(): array
     {
         return [
             'full_scale' => self::fullScale(),
+            'full_bg' => self::fullBackground(),
             'standby' => self::standby(),
             'mass_id' => $this->mass_id,
             'item' => (int) $this->item_index,

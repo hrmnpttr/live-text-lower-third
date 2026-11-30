@@ -103,6 +103,12 @@ details summary { cursor: pointer; color: #9aa1b0; font-size: 13px; }
         <button data-step="10" title="Perbesar 10%">+</button>
       </div>
 
+      <label style="margin-top:10px">Background output full saat tayang</label>
+      <div class="modes" style="margin-top:0" id="fullbgs">
+        <button data-fullbg="theme">Tema</button>
+        <button data-fullbg="black" title="Hanya teks di atas hitam — tanpa background, watermark, dan judul misa">Hitam polos (tanpa judul misa)</button>
+      </div>
+
       <label style="margin-top:10px">Layar standby output full (saat Clear, Lower saja, atau belum pilih misa)</label>
       <div class="modes" style="margin-top:0" id="standbys">
         <button data-standby="theme">Background tema</button>

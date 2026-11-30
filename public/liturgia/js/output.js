@@ -10,7 +10,8 @@
     rundownMassId: null,
     lastKey: '',
     pageCache: {},
-    fullScale: 1
+    fullScale: 1,
+    fullBlack: false
   };
 
   function esc(s) {
@@ -421,10 +422,23 @@
     }
   }
 
+  /* Background saat tayang: "theme" (default) atau "black" — hitam polos tanpa
+     judul misa. Footer hilang → tinggi area teks berubah → paginasi ulang. */
+  function applyFullBackground(mode) {
+    var black = mode === 'black';
+    if (black === S.fullBlack) return;
+    S.fullBlack = black;
+    var body = document.body;
+    body.className = body.className.replace(/\s*\bbg-black\b/g, '') + (black ? ' bg-black' : '');
+    S.pageCache = {};
+    S.lastKey = '';
+  }
+
   function render() {
     if (!S.state) return;
     if (S.page === 'full') {
       applyFullScale(S.state.full_scale);
+      applyFullBackground(S.state.full_bg);
       applyStandby(S.state);
     }
     applyTheme(S.state.theme);

@@ -73,6 +73,10 @@
     for (var sc = 0; sc < sbtns.length; sc++) {
       sbtns[sc].className = +sbtns[sc].getAttribute('data-scale') === scale ? 'active' : '';
     }
+    var fbg = document.querySelectorAll('#fullbgs button');
+    for (var fx = 0; fx < fbg.length; fx++) {
+      fbg[fx].className = fbg[fx].getAttribute('data-fullbg') === (state.full_bg || 'theme') ? 'active' : '';
+    }
     var sb = state.standby || { mode: 'theme', has_image: false };
     var stb = document.querySelectorAll('#standbys button');
     for (var sx = 0; sx < stb.length; sx++) {
@@ -283,6 +287,14 @@
     lastActiveKey = '';
     renderRundown();
   };
+
+  // Background output full saat tayang: tema / hitam polos (tanpa judul misa)
+  var fullBgBtns = document.querySelectorAll('#fullbgs button');
+  for (var fbi = 0; fbi < fullBgBtns.length; fbi++) {
+    fullBgBtns[fbi].onclick = function () {
+      post('fullbg', { fullbg: this.getAttribute('data-fullbg') });
+    };
+  }
 
   // Layar standby output full: background tema / hitam polos / foto
   var standbyBtns = document.querySelectorAll('#standbys button');
