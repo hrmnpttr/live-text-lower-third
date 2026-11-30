@@ -50,7 +50,7 @@ class EditMass extends EditRecord
                 ->form([
                     Textarea::make('text')
                         ->label('Teks misa / lagu')
-                        ->helperText('Dipotong otomatis per header dan ditambahkan di akhir rundown.')
+                        ->helperText('Dipotong otomatis per header dan ditambahkan di akhir rundown. Header boleh huruf kecil asal sebaris sendiri ("Lagu komuni", "Penutup"); beberapa lagu dalam satu bagian dipisah otomatis bila baitnya berbutir (•), atau ulangi judul bagiannya.')
                         ->rows(16)
                         ->required(),
                 ])

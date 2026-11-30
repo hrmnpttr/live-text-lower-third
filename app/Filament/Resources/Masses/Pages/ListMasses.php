@@ -85,7 +85,7 @@ class ListMasses extends ListRecords
                         ->label('Romo selebran'),
                     Textarea::make('text')
                         ->label('Teks misa lengkap')
-                        ->helperText('Paste seluruh teks (dari Word/PDF). Sistem memotong otomatis per header: LAGU PEMBUKA, TOBAT, MAZMUR TANGGAPAN, dst.')
+                        ->helperText('Paste seluruh teks (dari Word/PDF). Sistem memotong otomatis per header: LAGU PEMBUKA, TOBAT, MAZMUR TANGGAPAN, dst. Header boleh huruf kecil asal sebaris sendiri ("Lagu pembuka", "Penutup"). Beberapa lagu dalam satu bagian dipisah otomatis bila bait lagunya berbutir (•) seperti dari Word; kalau tidak, ulangi judul bagiannya sebelum lagu berikutnya. PDF hasil scan tidak bisa di-copy teksnya.')
                         ->rows(18)
                         ->required(),
                 ])
