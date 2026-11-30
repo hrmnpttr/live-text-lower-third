@@ -76,6 +76,8 @@ syl: Mu _ ya Tu- | han. _ _
 
 Syllable count = note token count (bar lines don't count). Blank lines separate notation blocks.
 
+Multi-voice (SATB) scores: write the **soprano line only** — the screen shows one melody line per lyric line.
+
 ## Content note
 
 This repository does not include lyrics from copyrighted hymnals (Puji Syukur, Madah Bakti, etc.). Each user fills their own song library; once entered, songs can be recalled by number via the song list resolver.

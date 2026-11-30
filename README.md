@@ -76,6 +76,8 @@ syl: Mu _ ya Tu- | han. _ _
 
 Jumlah suku kata = jumlah token not (birama tidak dihitung). Baris kosong memisahkan blok notasi.
 
+Partitur SATB (Sopran, Alto, Tenor, Bas bertumpuk): tulis **baris Sopran saja** — layar menampilkan satu baris melodi per baris lirik.
+
 ## Catatan konten
 
 Repositori ini tidak menyertakan lirik lagu dari buku bernyanyi (Puji Syukur, Madah Bakti, dsb.) karena berhak cipta. Isi bank lagu dilakukan masing-masing pengguna; sekali input, lagu bisa dipanggil lewat nomor di daftar petugas.

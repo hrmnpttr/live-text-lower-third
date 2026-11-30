@@ -104,6 +104,7 @@ Uji koneksi dengan inspector bawaan: `php artisan mcp:inspector liturgia`.
 | `search-library` | Cari lagu/doa/ordinarium di bank berdasarkan judul atau kode (PS 300). |
 | `get-library-item` | Isi lengkap satu konten: bagian, lirik, not angka, peringatan notasi. |
 | `check-notation` | Periksa markup not angka: jumlah token not = jumlah suku kata. |
+| `notation-guide` | Panduan lengkap not angka untuk agen: sintaks, cara membaca partitur cetak/scan, dan aturan partitur SATB (ambil Sopran saja). |
 | `list-masses` | Daftar misa & template. |
 | `get-mass` | Detail misa + rundown. |
 | `list-themes` | Tema warna liturgi. |
@@ -142,7 +143,9 @@ Uji koneksi dengan inspector bawaan: `php artisan mcp:inspector liturgia`.
 }
 ```
 
-Sintaks lengkap not angka ada di README (bagian *Sintaks not angka*) dan di instruksi server MCP.
+Sintaks lengkap not angka ada di README (bagian *Sintaks not angka*), di instruksi server MCP, dan di tool `notation-guide`.
+
+**Partitur banyak suara (SATB):** layar hanya menampilkan satu baris melodi, jadi agen diminta mengambil **baris Sopran saja** (baris angka paling atas; baris Umat/Imam yang satu baris diambil langsung) dan melewati Alto, Tenor, Bas, serta intro organ. `check-notation` memperingatkan bila ada beberapa baris `not:` untuk satu baris `syl:`.
 
 ## 5. Keamanan data
 

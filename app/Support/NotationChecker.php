@@ -24,7 +24,7 @@ class NotationChecker
 
         foreach ($chunks as $b => $chunk) {
             $blockNo = $b + 1;
-            $pending = null;
+            $pending = []; // baris not yang belum dipasangkan dengan syl
             $hasPair = false;
 
             foreach (explode("\n", trim($chunk)) as $raw) {
@@ -34,32 +34,37 @@ class NotationChecker
                 }
 
                 if (str_starts_with($line, 'not:')) {
-                    if ($pending !== null) {
-                        $result['warnings'][] = "Blok {$blockNo}: baris not tanpa syl: \"".mb_strimwidth($pending, 0, 40, '…').'"';
-                        $result['lines']++;
-                    }
-                    $pending = trim(substr($line, 4));
+                    $pending[] = trim(substr($line, 4));
                 } elseif (str_starts_with($line, 'syl:')) {
                     $syl = trim(substr($line, 4));
-                    if ($pending === null) {
+                    if ($pending === []) {
                         $result['warnings'][] = "Blok {$blockNo}: baris syl tanpa not di atasnya: \"".mb_strimwidth($syl, 0, 40, '…').'"';
                     } else {
-                        $this->checkPair($pending, $syl, $blockNo, $result['lines'] + 1, $result['warnings']);
+                        if (count($pending) > 1) {
+                            // Beberapa baris not untuk satu baris lirik = partitur SATB disalin utuh
+                            $result['warnings'][] = "Blok {$blockNo}: ".count($pending).' baris not berturut-turut untuk satu baris syl — '
+                                .'sepertinya partitur SATB. Ambil hanya baris Sopran (paling atas) dan hapus baris Alto/Tenor/Bas.';
+                            $result['lines'] += count($pending) - 1;
+                        }
+                        // Renderer memasangkan syl dengan baris not terakhir; cek baris teratas (Sopran) bila SATB
+                        $this->checkPair($pending[0], $syl, $blockNo, $result['lines'] + 1, $result['warnings']);
                     }
                     $result['lines']++;
                     $hasPair = true;
-                    $pending = null;
+                    $pending = [];
                 } else {
                     $result['warnings'][] = "Blok {$blockNo}: baris diabaikan (harus diawali \"not:\" atau \"syl:\"): \"".mb_strimwidth($line, 0, 40, '…').'"';
                 }
             }
 
-            if ($pending !== null) {
-                $result['warnings'][] = "Blok {$blockNo}: baris not terakhir tanpa syl.";
-                $result['lines']++;
+            if ($pending !== []) {
+                $result['warnings'][] = count($pending) > 1
+                    ? "Blok {$blockNo}: ".count($pending).' baris not tanpa syl di akhir blok — kalau ini partitur SATB, ambil baris Sopran saja dan tambahkan syl.'
+                    : "Blok {$blockNo}: baris not terakhir tanpa syl.";
+                $result['lines'] += count($pending);
             }
 
-            if ($hasPair || $pending !== null) {
+            if ($hasPair || $pending !== []) {
                 $result['blocks']++;
             }
         }

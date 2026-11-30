@@ -11,6 +11,7 @@ use App\Mcp\Tools\GetMass;
 use App\Mcp\Tools\ImportMisaText;
 use App\Mcp\Tools\ListMasses;
 use App\Mcp\Tools\ListThemes;
+use App\Mcp\Tools\NotationGuideTool;
 use App\Mcp\Tools\SaveLibraryItem;
 use App\Mcp\Tools\SearchLibrary;
 use App\Mcp\Tools\UpdateMass;
@@ -63,6 +64,9 @@ class LiturgiaServer extends Server
         - `|` garis birama, `||` penutup
         - Di baris syl: satu suku kata per token not, dipisah spasi; `_` = not tanpa suku kata; `|` boleh untuk kerapian.
         - WAJIB: jumlah token not (birama tidak dihitung) = jumlah suku kata. Cek dengan `check-notation` sebelum simpan.
+        - Partitur banyak suara (SATB / S-A-T-B bertumpuk): AMBIL BARIS SOPRAN SAJA (baris angka paling atas).
+          Abaikan Alto, Tenor, Bas, dan baris Organ/intro. Baris Umat/Imam yang satu baris = melodi, ambil langsung.
+        - Sebelum menyalin not dari partitur/foto, panggil `notation-guide` untuk panduan lengkap cara membacanya.
         Contoh:
         not: 1 2 | 3 3 [.3] ([43]) ([43] [46]) | 5 5 [.5] ([43]) ([42]) |
         syl: Sung- guh | ba- ik me- nya- nyi- kan | syu- kur ke- pa- da- |
@@ -84,6 +88,7 @@ class LiturgiaServer extends Server
         SearchLibrary::class,
         GetLibraryItem::class,
         CheckNotation::class,
+        NotationGuideTool::class,
         ListMasses::class,
         GetMass::class,
         ListThemes::class,
