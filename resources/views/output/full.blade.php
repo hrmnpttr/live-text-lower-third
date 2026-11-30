@@ -24,6 +24,7 @@
 </div>
 <div id="pageinfo"></div>
 <img id="img-full" alt="">
+<div id="standby"><img id="standby-img" alt=""></div>
 
 <script>window.__CLIENT = @json($client);</script>
 <script src="/liturgia/js/ws.js?v={{ filemtime(public_path('liturgia/js/ws.js')) }}"></script>

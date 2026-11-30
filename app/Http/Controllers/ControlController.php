@@ -130,6 +130,12 @@ class ControlController extends Controller
                 $state->updated_at = now();
                 break;
 
+            case 'standby':
+                // Layar standby output full: theme | black | image
+                LiveState::setStandbyMode((string) $request->input('standby', 'theme'));
+                $state->updated_at = now();
+                break;
+
             case 'quick':
                 $state->quick = [
                     'header' => (string) $request->input('header', ''),

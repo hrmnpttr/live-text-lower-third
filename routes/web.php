@@ -21,5 +21,5 @@ Route::prefix('api')->group(function () {
     Route::get('/rundown/{mass}', [ControlController::class, 'rundown']);
     Route::get('/themes', [ControlController::class, 'themes']);
     Route::post('/control/{action}', [ControlController::class, 'action'])
-        ->where('action', 'goto|next|prev|mode|preset|align|badge|theme|scale|mass|quick|clear');
+        ->where('action', 'goto|next|prev|mode|preset|align|badge|theme|scale|standby|mass|quick|clear');
 });

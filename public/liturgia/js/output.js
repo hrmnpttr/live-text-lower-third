@@ -387,9 +387,46 @@
     S.lastKey = '';
   }
 
+  /* Output full sedang "kosong"? → layar standby (bukan saat jeda antar lagu:
+     jeda tetap memakai background agar tidak berkedip di tengah misa). */
+  function fullIdle(st) {
+    if (st.paused) return false;
+    if (st.mode === 'clear' || st.mode === 'lower') return true;
+    if (st.quick && (st.quick.target === 'both' || st.quick.target === 'full')) return false;
+    if (activeImageUrl(st)) return false;
+    return !currentItem();
+  }
+
+  function applyStandby(st) {
+    var el = document.getElementById('standby');
+    var img = document.getElementById('standby-img');
+    if (!el) return;
+    var sb = st.standby || { mode: 'theme' };
+    var show = fullIdle(st) && (sb.mode === 'black' || (sb.mode === 'image' && sb.image));
+
+    if (show) {
+      if (sb.mode === 'image') {
+        if (img.getAttribute('src') !== sb.image) img.src = sb.image;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+      el.style.display = 'block';
+      setTimeout(function () { el.style.opacity = '1'; }, 30);
+    } else if (el.style.display === 'block') {
+      el.style.opacity = '0';
+      setTimeout(function () {
+        if (el.style.opacity === '0') el.style.display = 'none';
+      }, 500);
+    }
+  }
+
   function render() {
     if (!S.state) return;
-    if (S.page === 'full') applyFullScale(S.state.full_scale);
+    if (S.page === 'full') {
+      applyFullScale(S.state.full_scale);
+      applyStandby(S.state);
+    }
     applyTheme(S.state.theme);
     var body = document.body;
     body.className = body.className.replace(/\balign-(left|center|right)\b/g, '');

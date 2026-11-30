@@ -44,6 +44,15 @@ button.danger { background: transparent; border-color: #7a3030; color: #e08080; 
 .chip { width: 100%; padding: 5px 9px; font-size: 12px; border-radius: 6px; text-align: left;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #c6cbd6; }
 .chip.active { background: #b89b4a; color: #17130a; border-color: #b89b4a; }
+/* Mode lirik penuh: tiap blok tampil utuh, baris per baris */
+.chips.full .chip { white-space: normal; overflow: visible; padding: 7px 10px; }
+.chip .cn { float: left; min-width: 22px; color: #8d94a5; font-size: 11px; padding-top: 2px; }
+.chip .cl { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #d8c07a; margin-bottom: 2px; }
+.chip .ct { display: block; margin-left: 22px; white-space: pre-wrap; line-height: 1.4; font-size: 13px; }
+.chip .ct .cue { font-style: italic; opacity: .6; }
+.chip.active .cn, .chip.active .cl { color: #17130a; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.lyrics-toggle { width: auto; float: right; padding: 3px 9px; font-size: 11px; margin-top: -2px; }
 details summary { cursor: pointer; color: #9aa1b0; font-size: 13px; }
 </style>
 </head>
@@ -92,6 +101,13 @@ details summary { cursor: pointer; color: #9aa1b0; font-size: 13px; }
         <button data-scale="150">150%</button>
         <button data-scale="200">200%</button>
         <button data-step="10" title="Perbesar 10%">+</button>
+      </div>
+
+      <label style="margin-top:10px">Layar standby output full (saat Clear, Lower saja, atau belum pilih misa)</label>
+      <div class="modes" style="margin-top:0" id="standbys">
+        <button data-standby="theme">Background tema</button>
+        <button data-standby="black">Hitam polos</button>
+        <button data-standby="image" title="Upload foto di Admin → Layar Standby">Foto</button>
       </div>
 
       <div class="row" style="margin-top:10px">
@@ -153,7 +169,8 @@ details summary { cursor: pointer; color: #9aa1b0; font-size: 13px; }
   </div>
 
   <div class="card">
-    <label style="margin-top:0">Rundown — tap untuk loncat (bebas urutan)</label>
+    <label style="margin-top:0">Rundown — tap untuk loncat (bebas urutan)
+      <button id="lyrics-toggle" class="lyrics-toggle" type="button">Lirik: penuh</button></label>
     <div id="rundown"><div class="muted">Pilih misa dulu.</div></div>
   </div>
 </div>

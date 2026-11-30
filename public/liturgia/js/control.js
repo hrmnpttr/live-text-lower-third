@@ -4,6 +4,10 @@
   var state = null;
   var rundown = null;
   var rundownMassId = null;
+  // Rundown menampilkan lirik penuh per blok (default) atau cuplikan satu baris
+  var fullLyrics = (function () {
+    try { return localStorage.getItem('lg_full_lyrics') !== '0'; } catch (e) { return true; }
+  })();
 
   function $(id) { return document.getElementById(id); }
 
@@ -69,6 +73,16 @@
     for (var sc = 0; sc < sbtns.length; sc++) {
       sbtns[sc].className = +sbtns[sc].getAttribute('data-scale') === scale ? 'active' : '';
     }
+    var sb = state.standby || { mode: 'theme', has_image: false };
+    var stb = document.querySelectorAll('#standbys button');
+    for (var sx = 0; sx < stb.length; sx++) {
+      var sm = stb[sx].getAttribute('data-standby');
+      stb[sx].className = sm === sb.mode ? 'active' : '';
+      if (sm === 'image') {
+        stb[sx].disabled = !sb.has_image;
+        stb[sx].textContent = sb.has_image ? 'Foto' : 'Foto (belum diupload)';
+      }
+    }
     if (state.theme && document.activeElement !== $('theme')) $('theme').value = state.theme.id;
     if (document.activeElement !== $('mass') && state.mass_id) $('mass').value = state.mass_id;
   }
@@ -86,14 +100,16 @@
         if (it.title) html += '<div class="t">' + esc(it.title) + '</div>';
         div.innerHTML = html;
 
-        if (it.blocks.length > 1) {
+        // Lirik penuh: blok tunggal pun ditampilkan (kecuali item judul saja)
+        if (it.blocks.length > 1 || (fullLyrics && it.blocks.length === 1 && !it.title_only)) {
           var chips = document.createElement('div');
-          chips.className = 'chips';
+          chips.className = 'chips' + (fullLyrics ? ' full' : '');
           for (var b = 0; b < it.blocks.length; b++) {
             (function (b) {
               var chip = document.createElement('button');
               chip.className = 'chip' + (state && state.item === i && state.block === b && !state.quick ? ' active' : '');
-              chip.textContent = (b + 1) + ' · ' + blockPreview(it.blocks[b]);
+              if (fullLyrics) chip.innerHTML = blockFull(it.blocks[b], b);
+              else chip.textContent = (b + 1) + ' · ' + blockPreview(it.blocks[b]);
               chip.onclick = function (e) {
                 e.stopPropagation();
                 post('goto', { item: i, block: b });
@@ -108,6 +124,51 @@
         box.appendChild(div);
       })(i);
     }
+    scrollToActive();
+  }
+
+  /* Gulir daftar ke blok yang sedang tayang — hanya saat posisinya berubah,
+     agar tidak melawan operator yang sedang menggulir untuk melihat lagu lain. */
+  var lastActiveKey = '';
+  function scrollToActive() {
+    if (!state || state.quick) return;
+    var key = state.mass_id + ':' + state.item + ':' + state.block;
+    if (key === lastActiveKey) return;
+    lastActiveKey = key;
+    var box = $('rundown');
+    var el = box.querySelector('.chip.active') || box.querySelector('.item.active');
+    if (!el) return;
+    var top = el.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) {
+      box.scrollTop = Math.max(0, top - 60);
+    }
+  }
+
+  /* Isi blok lengkap untuk mode "lirik penuh": label, lalu semua baris.
+     Not angka ditampilkan sebagai lirik dari baris syl. */
+  function blockFull(b, index) {
+    var html = '<span class="cn">' + (index + 1) + '</span>';
+    if (b.label) html += '<span class="cl">' + esc(b.label) + '</span>';
+    var lines = [];
+    if (b.type === 'img') {
+      lines.push('<span class="cue">[GAMBAR — full layar]</span>');
+    } else if (b.type === 'not') {
+      for (var i = 0; i < (b.lines || []).length; i++) {
+        var syl = String(b.lines[i].syl || '')
+          .replace(/\|+/g, ' ')
+          .replace(/(^|\s)_(?=\s|$)/g, ' ')
+          .replace(/(\S)- +/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
+        lines.push((i === 0 ? '♪ ' : '') + esc(syl || 'not angka'));
+      }
+    } else {
+      var raw = String(b.text || '').split('\n');
+      for (var j = 0; j < raw.length; j++) {
+        lines.push(/^\(.*\)$/.test(raw[j]) ? '<span class="cue">' + esc(raw[j]) + '</span>' : esc(raw[j]));
+      }
+    }
+    return html + '<span class="ct">' + lines.join('\n') + '</span>';
   }
 
   /* Cuplikan isi blok untuk tombol loncat: label (Refren/Ayat 1),
@@ -209,6 +270,25 @@
       var preset = this.getAttribute('data-scale');
       var next = preset ? +preset : cur + (+this.getAttribute('data-step'));
       post('scale', { scale: Math.max(50, Math.min(300, next)) });
+    };
+  }
+  // Tombol lirik penuh / ringkas (diingat per perangkat)
+  function syncLyricsToggle() { $('lyrics-toggle').textContent = fullLyrics ? 'Lirik: penuh' : 'Lirik: ringkas'; }
+  syncLyricsToggle();
+  $('lyrics-toggle').onclick = function (e) {
+    e.preventDefault();
+    fullLyrics = !fullLyrics;
+    try { localStorage.setItem('lg_full_lyrics', fullLyrics ? '1' : '0'); } catch (err) { /* abaikan */ }
+    syncLyricsToggle();
+    lastActiveKey = '';
+    renderRundown();
+  };
+
+  // Layar standby output full: background tema / hitam polos / foto
+  var standbyBtns = document.querySelectorAll('#standbys button');
+  for (var sbi = 0; sbi < standbyBtns.length; sbi++) {
+    standbyBtns[sbi].onclick = function () {
+      post('standby', { standby: this.getAttribute('data-standby') });
     };
   }
 
