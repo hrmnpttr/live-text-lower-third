@@ -4,8 +4,9 @@ namespace App\Support;
 
 /**
  * Memeriksa markup not angka (baris "not:" / "syl:") sebelum disimpan.
- * Aturan token sama dengan renderer public/liturgia/js/notangka.js:
- * tiap token not (bukan birama) memakai tepat satu suku kata.
+ * Aturan kolom sama dengan renderer public/liturgia/js/notangka.js:
+ * tiap kolom not (dipisah spasi, juga di dalam [ ]) memakai tepat satu suku kata;
+ * kolom titik "." saja boleh tanpa suku kata.
  */
 class NotationChecker
 {
@@ -72,68 +73,194 @@ class NotationChecker
         return $result;
     }
 
-    /** Hitung token not (tanpa birama) seperti parseTokens() di notangka.js. */
-    public function countNoteTokens(string $not, array &$problems = []): int
+    /**
+     * Pecah baris not menjadi kolom seperti parseTokens() di notangka.js:
+     * spasi memisahkan kolom (juga di dalam [ ]), birama tidak dihitung.
+     * Kolom yang isinya hanya titik "." ditandai dot = true (tidak wajib suku kata).
+     *
+     * @param  array<int, string>  $problems
+     * @return array<int, array{dot: bool, digits: int, group: int, seg: int}>
+     */
+    public function parseColumns(string $not, array &$problems = []): array
     {
-        $count = 0;
-
         foreach (preg_split('/\s+/', trim($not)) ?: [] as $t) {
-            if ($t === '' || $t === '|' || $t === '||') {
-                continue;
-            }
-
-            $core = $t;
-            if (str_starts_with($core, '(')) {
-                $core = substr($core, 1);
-            }
-            if (str_ends_with($core, ')')) {
-                $core = substr($core, 0, -1);
-            }
-            if (str_starts_with($core, '[[')) {
-                if (! str_ends_with($core, ']]')) {
-                    $problems[] = "\"{$t}\" garis dobel belum ditutup ]]";
-                }
-                $core = substr($core, 2, -2);
-            } elseif (str_starts_with($core, '[')) {
-                if (! str_ends_with($core, ']')) {
-                    $problems[] = "\"{$t}\" garis atas belum ditutup ]";
-                }
-                $core = substr($core, 1, -1);
-            }
-
-            if (preg_match('/[^0-7.\',]/', $core)) {
-                $problems[] = "\"{$t}\" berisi karakter selain 0-7 . ' ,";
-            }
-
-            if (preg_match('/[0-9.]/', $core)) {
-                $count++;
+            if ($t !== '' && preg_match('#[^0-7.\',\[\]()|/\\\\]#', $t)) {
+                $problems[] = "\"{$t}\" berisi karakter selain 0-7 . ' , / \\ [ ] ( ) |";
             }
         }
 
-        return $count;
+        $columns = [];
+        $depth = 0;
+        $gid = 0;    // id grup kurung terluar
+        $seg = 0;    // potongan antar garis birama
+        $cur = null; // null = tidak ada kolom terbuka; selain itu: jumlah angka (bukan titik) di kolom
+        $curGroup = 0;
+
+        $end = function () use (&$cur, &$columns, &$curGroup, &$seg): void {
+            if ($cur !== null) {
+                $columns[] = ['dot' => $cur === 0, 'digits' => $cur, 'group' => $curGroup, 'seg' => $seg];
+                $cur = null;
+            }
+        };
+
+        foreach (str_split($not) as $c) {
+            if (ctype_space($c)) {
+                $end();
+            } elseif ($c === '|') {
+                $end();
+                $seg++;
+            } elseif ($c === '[') {
+                $end();
+                if ($depth === 0) {
+                    $gid++;
+                }
+                $depth++;
+            } elseif ($c === ']') {
+                $end();
+                if ($depth === 0) {
+                    $problems[] = 'ada "]" tanpa pasangan "["';
+                } else {
+                    $depth--;
+                }
+            } elseif (ctype_digit($c) || $c === '.') {
+                if ($cur === null) {
+                    $curGroup = $depth > 0 ? $gid : 0;
+                }
+                $cur = ($cur ?? 0) + ($c === '.' ? 0 : 1);
+            }
+        }
+        $end();
+
+        if ($depth > 0) {
+            $problems[] = "{$depth} kurung \"[\" belum ditutup \"]\"";
+        }
+
+        return $columns;
     }
 
-    public function countSyllables(string $syl): int
+    /** Jumlah kolom not yang butuh suku kata (kolom titik saja tidak dihitung). */
+    public function countNoteTokens(string $not, array &$problems = []): int
     {
-        return count(array_filter(
-            preg_split('/\s+/', trim($syl)) ?: [],
-            fn (string $s) => $s !== '' && $s !== '|' && $s !== '||'
-        ));
+        return count(array_filter($this->parseColumns($not, $problems), fn (array $c) => ! $c['dot']));
+    }
+
+    /**
+     * Suku kata seperti parseSyls() di notangka.js: kurung [ ] menandai grup.
+     *
+     * @return array<int, array{s: string, g: int, first: bool, size: int}>
+     */
+    public function parseSyllables(string $syl): array
+    {
+        $out = [];
+        $sizes = [];
+        $depth = 0;
+        $gid = 0;
+
+        foreach (preg_split('/\s+/', trim($syl)) ?: [] as $t) {
+            if ($t === '' || $t === '|' || $t === '||') {
+                continue;
+            }
+            $open = strlen($t) - strlen(ltrim($t, '['));
+            $t = ltrim($t, '[');
+            $close = strlen($t) - strlen(rtrim($t, ']'));
+            $t = rtrim($t, ']');
+
+            if ($open > 0 && $depth === 0) {
+                $gid++;
+            }
+            $depth += $open;
+            if ($t !== '') {
+                $g = $depth > 0 ? $gid : 0;
+                $out[] = ['s' => $t, 'g' => $g];
+                if ($g) {
+                    $sizes[$g] = ($sizes[$g] ?? 0) + 1;
+                }
+            }
+            $depth = max(0, $depth - $close);
+        }
+
+        foreach ($out as $i => $item) {
+            $out[$i] = [
+                's' => $item['s'],
+                'first' => $item['g'] > 0 && ($i === 0 || $out[$i - 1]['g'] !== $item['g']),
+                'size' => $item['g'] > 0 ? $sizes[$item['g']] : 1,
+                'g' => $item['g'],
+            ];
+        }
+
+        return $out;
     }
 
     /** @param array<int, string> $warnings */
     private function checkPair(string $not, string $syl, int $blockNo, int $lineNo, array &$warnings): void
     {
         $problems = [];
-        $notes = $this->countNoteTokens($not, $problems);
-        $syls = $this->countSyllables($syl);
+        $columns = $this->parseColumns($not, $problems);
+        $syls = $this->parseSyllables($syl);
 
         foreach ($problems as $p) {
             $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$p}";
         }
 
-        if ($notes !== $syls) {
-            $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$notes} token not vs {$syls} suku kata — tambah \"_\" untuk not tanpa suku kata, atau gabungkan not dalam [..] / (..).";
+        // Pasangkan seperti pairColumns() di notangka.js
+        $si = 0;
+        $need = 0;
+        $dotUnderscore = 0;
+        $n = count($columns);
+        for ($i = 0; $i < $n; $i++) {
+            $col = $columns[$i];
+            $sy = $syls[$si] ?? null;
+
+            if ($col['dot']) {
+                if ($sy !== null && $sy['s'] === '_' && $sy['g'] === 0) {
+                    $si++;
+                    $dotUnderscore++;
+                }
+
+                continue;
+            }
+
+            if ($sy === null || ! $sy['first']) {
+                $need++;
+                if ($sy !== null) {
+                    $si++;
+                }
+
+                continue;
+            }
+
+            // Grup syl [ ] -> grup not [ ] yang dimulai di kolom ini
+            $end = $i;
+            while ($col['group'] > 0 && $end + 1 < $n
+                && $columns[$end + 1]['group'] === $col['group'] && $columns[$end + 1]['seg'] === $col['seg']) {
+                $end++;
+            }
+            $noteCols = 0;
+            $digits = 0;
+            for ($a = $i; $a <= $end; $a++) {
+                if (! $columns[$a]['dot']) {
+                    $noteCols++;
+                    $digits += $columns[$a]['digits'];
+                }
+            }
+            $k = $sy['size'];
+            $words = implode(' ', array_column(array_slice($syls, $si, $k), 's'));
+            if ($k > $noteCols && $k !== $digits) {
+                $warnings[] = "Blok {$blockNo} baris {$lineNo}: grup syl [{$words}] berisi {$k} suku kata, "
+                    ."padahal grup not di bawahnya hanya {$noteCols} kolom ({$digits} angka).";
+            }
+            $need += $k;
+            $si += $k;
+            $i = $end;
+        }
+        $have = count($syls) - $dotUnderscore;
+
+        if ($need > $have) {
+            $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$need} not vs {$have} suku kata — kurang ".($need - $have)
+                .'. Tambah suku kata atau "_" (not tanpa lirik), atau gabungkan not satu suku kata tanpa spasi, mis. [54].';
+        } elseif ($need < $have) {
+            $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$need} not vs {$have} suku kata — lebih ".($have - $need)
+                .'. Bila tiap not punya suku kata sendiri: pisahkan not dengan spasi, mis. [5 4], atau kelompokkan di syl, mis. not [54] + syl [da- mai].';
         }
     }
 }

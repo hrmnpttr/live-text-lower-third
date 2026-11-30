@@ -68,13 +68,17 @@ syl: Mu _ ya Tu- | han. _ _
 |---|---|
 | `1`–`7`, `0` | not / istirahat |
 | `1'` / `1,` | titik oktaf atas / bawah |
+| `4/` / `7\` | kres / mol (angka dicoret miring) |
 | `.` | titik durasi |
-| `[43]` / `[[..]]` | garis atas tunggal / dobel |
+| `[43]` | garis atas, satu suku kata untuk 4 dan 3 |
+| `[4 3]` | garis atas menyambung, tiap not suku kata sendiri |
+| `[[..]]` / `[1 [. 1]]` | garis dobel / dobel hanya di sebagian grup |
+| `[da-]` / `[mai di]` (baris syl) | grup suku kata untuk satu grup not: `[5 4]`+`[da-]` = melisma, `[3 2]`+`[mai di]` = satu per not |
 | `(x)` | lengkung (slur) |
 | `\|` / `\|\|` | birama / penutup |
 | `_` (baris syl) | tanpa suku kata |
 
-Jumlah suku kata = jumlah token not (birama tidak dihitung). Baris kosong memisahkan blok notasi.
+Jumlah suku kata = jumlah kolom not (dipisah spasi; birama dan kolom titik `.` tidak dihitung). Not dan suku kata rata kiri di kolomnya. Baris kosong memisahkan blok notasi.
 
 Partitur SATB (Sopran, Alto, Tenor, Bas bertumpuk): tulis **baris Sopran saja** — layar menampilkan satu baris melodi per baris lirik.
 

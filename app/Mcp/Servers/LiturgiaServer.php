@@ -57,13 +57,19 @@ class LiturgiaServer extends Server
 
         ## Not angka (field notation)
         Baris berpasangan `not:` dan `syl:`; baris kosong memisahkan blok notasi (satu blok = satu layar).
-        - `1`–`7` not, `0` istirahat, `.` titik durasi (token sendiri: `3 .`)
+        - `1`–`7` not, `0` istirahat, `.` titik durasi (kolom sendiri: `3 .`, tidak butuh suku kata)
         - `1'` titik atas (oktaf naik), `1,` titik bawah (oktaf turun)
-        - `[43]` garis atas tunggal (beberapa not satu ketukan), `[[2127,]]` garis dobel
+        - `4/` kres (angka dicoret `/`, naik ½), `7\` mol (dicoret `\`, turun ½)
+        - Spasi memisahkan KOLOM; satu kolom = satu suku kata. Tanpa spasi = satu suku kata untuk beberapa not.
+        - `[43]` garis atas, 4 dan 3 satu suku kata; `[4 3]` garis atas menyambung, tiap not suku kata sendiri.
+        - `[[2127,]]` garis dobel; bersarang `[1 [. 1]]` = garis tunggal di atas semua, garis dobel hanya di `. 1`.
         - `(x)` lengkung/slur, mis. `([43])`
         - `|` garis birama, `||` penutup
-        - Di baris syl: satu suku kata per token not, dipisah spasi; `_` = not tanpa suku kata; `|` boleh untuk kerapian.
-        - WAJIB: jumlah token not (birama tidak dihitung) = jumlah suku kata. Cek dengan `check-notation` sebelum simpan.
+        - Di baris syl: satu suku kata per kolom not, dipisah spasi; `_` = not tanpa suku kata; `|` boleh untuk kerapian.
+          Grup syl `[ ]` dipasangkan ke grup not `[ ]`: `[5 4]`+`[da-]` = melisma, `[3 2]`+`[mai di]` = satu per kolom,
+          `[6,1]`+`[sih- an-]` = satu per angka.
+        - WAJIB: jumlah kolom not (birama dan kolom titik `.` tidak dihitung) = jumlah suku kata.
+          Cek dengan `check-notation` sebelum simpan.
         - Partitur banyak suara (SATB / S-A-T-B bertumpuk): AMBIL BARIS SOPRAN SAJA (baris angka paling atas).
           Abaikan Alto, Tenor, Bas, dan baris Organ/intro. Baris Umat/Imam yang satu baris = melodi, ambil langsung.
         - Sebelum menyalin not dari partitur/foto, panggil `notation-guide` untuk panduan lengkap cara membacanya.

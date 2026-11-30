@@ -30,25 +30,55 @@ class NotationGuide
         Simbol:
         - `1` sampai `7` = not, `0` = istirahat
         - `1'` = titik oktaf atas (titik di atas angka); `1,` = titik oktaf bawah (titik di bawah angka)
-        - `.` = titik durasi: nada sebelumnya ditahan satu ketukan (ditulis sebagai token sendiri)
-        - `[43]` = garis atas tunggal (beberapa not dalam satu ketukan); `[[2127,]]` = garis atas dobel
-        - `( … )` = lengkung/slur; boleh membungkus satu token `([43])` atau beberapa token `([43] [46])`
+        - `4/` = kres, naik ½ nada (angka dicoret garis miring `/`, mis. 4 → fi);
+          `7\` = mol, turun ½ nada (angka dicoret `\`, mis. 7 → sa). Boleh digabung: `4/'`, `7\,`
+        - `.` = titik durasi: nada sebelumnya ditahan (kolom sendiri, mis. `3 .`)
+        - `[ … ]` = garis atas (beam); `[[ … ]]` = garis atas dobel
+        - `( … )` = lengkung/slur; boleh membungkus satu kolom `([43])` atau beberapa `([43] [46])`
         - `|` = garis birama; `||` = garis penutup
         - `_` (hanya di baris syl) = not tanpa suku kata (nada ditahan, melisma, istirahat)
 
-        ## 2. Aturan wajib: jumlah token = jumlah suku kata
+        Spasi = pemisah KOLOM, juga di dalam kurung:
+        - `[43]` (tanpa spasi) = satu kolom: 4 dan 3 di bawah satu garis, SATU suku kata (melisma).
+        - `[4 3]` (pakai spasi) = dua kolom di bawah satu garis yang menyambung, masing-masing suku kata sendiri.
+        - `[[2127,]]` = satu kolom bergaris dobel (satu suku kata).
+        - Bersarang: `[1 [. 1]]` = garis tunggal di atas `1 . 1`, garis dobel HANYA di atas `. 1`.
+          `[3 [4 3]]` = garis tunggal di atas `3 4 3`, garis dobel di atas `4 3`.
 
-        - Token not dipisah spasi. Garis birama `|` dan `||` TIDAK dihitung.
-        - Satu grup bergaris `[43]` atau `[[2127,]]` = SATU token.
-        - Di baris syl, tiap token not mendapat tepat satu suku kata (dipisah spasi).
+        Kurung `[ ]` juga boleh di baris syl: satu grup syl dipasangkan ke satu grup `[ ]` di baris not
+        (grup yang dimulai di kolom itu). Kurung syl tidak ditampilkan.
+        - Suku kata lebih sedikit dari kolom → sisanya menyambung (melisma):
+          `[5 4]` + `[da-]` → "da-" di bawah 5, angka 4 tanpa suku kata.
+        - Suku kata = jumlah kolom → satu per kolom: `[3 2]` + `[mai di]`.
+        - Suku kata = jumlah angka → kolom dipecah per angka: `[6,1]` + `[sih- an-]` → 6 "sih-", 1 "an-".
+        - Suku kata lebih banyak dari kolom/angka → check-notation memperingatkan.
+        Contoh (melisma "da" di 54, "yang ber-" di 12):
+        ```
+        not: [3] | [5 4] [3 2] 1 [6, 6,] | [1 [. 1]] [1 1] [12] [3 [4 3]] | 2 1. ||
+        syl: Dan | [da-] [mai di] bu- [mi ke-] | pa- da [o- rang] [yang ber-] [ke- nan pa-] | da- Nya.
+        ```
+
+        ## 2. Aturan wajib: jumlah kolom not = jumlah suku kata
+
+        - Kolom not dipisah spasi (juga di dalam `[ ]`). Garis birama `|` dan `||` TIDAK dihitung.
+        - Kolom yang isinya hanya titik `.` TIDAK butuh suku kata. (Menulis `_` untuknya tetap boleh.)
+        - Di baris syl, tiap kolom not mendapat tepat satu suku kata (dipisah spasi),
+          kecuali grup syl `[ ]` yang dipasangkan ke grup not (lihat di atas).
           Garis birama di baris syl boleh untuk kerapian dan tidak dihitung.
         - Suku kata yang bersambung diberi tanda hubung di akhir: `Sung- guh`, `Tu- han`.
-        - Not tanpa lirik (titik `.`, istirahat `0`, nada panjang) → `_`.
+        - Not tanpa lirik (istirahat `0`, nada panjang, sambungan melisma) → `_`.
 
         Hitungan contoh di atas:
-        - Baris 1: `1 2 3 3 [.3] ([43]) ([43] [46]) 5 5 [.5] ([43]) ([42])` = 13 token;
+        - Baris 1: `1 2 3 3 [.3] ([43]) ([43] [46]) 5 5 [.5] ([43]) ([42])` = 13 kolom;
           `Sung- guh ba- ik me- nya- nyi- kan syu- kur ke- pa- da-` = 13 suku kata. ✔
-        - Baris 2: `3 . ([21]) ([[2127,]]) 1 . .` = 7 token; `Mu _ ya Tu- han. _ _` = 7. ✔
+        - Baris 2: `3 . ([21]) ([[2127,]]) 1 . .` = 4 kolom not + 3 kolom titik;
+          `Mu _ ya Tu- han. _ _` (titik memakai `_`) atau `Mu ya Tu- han.` — keduanya benar. ✔
+
+        Contoh beam menyambung dan dobel di tengah:
+        ```
+        not: [3] | [5 4] [3 2] 1 [6, 6,] | [1 [. 1]] [1 1] [1 2] [3 [43]] | 2 1 . ||
+        syl: Dan | da- mai di bu- mi ke- pa- | da o- rang yang ber- ke- nan pa- | da- Nya.
+        ```
 
         Selalu panggil `check-notation` sebelum menyimpan; simpan hanya bila tidak ada peringatan,
         atau laporkan peringatan yang tersisa ke pengguna.
@@ -56,12 +86,15 @@ class NotationGuide
         ## 3. Membaca partitur cetak / scan
 
         Yang terlihat di partitur → yang ditulis:
-        - dua angka atau lebih di bawah SATU garis lurus di atasnya (beam) → `[43]`
+        - dua angka atau lebih di bawah SATU garis lurus di atasnya (beam):
+          satu suku kata untuk semuanya → `[43]`; tiap angka punya suku kata sendiri → `[4 3]`
         - dua garis beam bertumpuk → `[[2127,]]`
+        - garis dobel hanya di sebagian grup (mis. `1 . 1` bergaris, `. 1` bergaris dobel) → `[1 [. 1]]`
         - titik di ATAS angka → `5'`
         - titik di BAWAH angka (6, 5, atau 7 rendah) → `6,` `5,` `7,`
+        - angka dicoret garis miring naik `/` (kres) → `4/`; dicoret miring turun `\` (mol) → `7\`
         - titik yang berdiri di posisi ketukan sendiri → `.`
-        - titik yang ikut di bawah garis beam bersama angka → `[.6]`
+        - titik yang ikut di bawah garis beam bersama angka → `[.6]` (atau `[. 6]` bila 6 punya suku kata sendiri)
         - busur melengkung yang menghubungkan beberapa not → `( … )`
         - garis birama tunggal → `|`; garis ganda di akhir lagu/bagian → `||`
         - lirik "Tu - han" (tanda hubung di partitur) → `Tu- han`

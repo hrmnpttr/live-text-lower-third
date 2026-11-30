@@ -68,13 +68,17 @@ syl: Mu _ ya Tu- | han. _ _
 |---|---|
 | `1`–`7`, `0` | note / rest |
 | `1'` / `1,` | octave dot above / below |
+| `4/` / `7\` | sharp / flat (slashed digit) |
 | `.` | duration dot |
-| `[43]` / `[[..]]` | single / double beam |
+| `[43]` | beam, one syllable for 4 and 3 |
+| `[4 3]` | continuous beam, each note its own syllable |
+| `[[..]]` / `[1 [. 1]]` | double beam / double beam over part of a group |
+| `[da-]` / `[mai di]` (syl line) | syllable group for one note group: `[5 4]`+`[da-]` = melisma, `[3 2]`+`[mai di]` = one per note |
 | `(x)` | slur |
 | `\|` / `\|\|` | bar line / final bar |
 | `_` (syl line) | no syllable |
 
-Syllable count = note token count (bar lines don't count). Blank lines separate notation blocks.
+Syllable count = note column count (space-separated; bar lines and lone `.` columns don't count). Notes and syllables are left-aligned in their column. Blank lines separate notation blocks.
 
 Multi-voice (SATB) scores: write the **soprano line only** — the screen shows one melody line per lyric line.
 
