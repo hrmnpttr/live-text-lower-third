@@ -97,7 +97,7 @@ class MassResource extends Resource
                         ->label('Teks manual')
                         ->rows(4)
                         ->helperText('Pisahkan blok tampil dengan baris kosong. Baris "(Berdiri)" tampil sebagai petunjuk kecil.'),
-                    Textarea::make('notation')
+                    \App\Filament\Support\NotationPreview::apply(Textarea::make('notation'))
                         ->label('Not angka manual (opsional)')
                         ->rows(3)
                         ->placeholder("not: 1 2 | 3 3 [.3] ([43]) ||\nsyl: Sung- guh | ba- ik me- nya-"),

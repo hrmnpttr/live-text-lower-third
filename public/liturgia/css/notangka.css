@@ -1,0 +1,64 @@
+/* Not angka — dipakai halaman output dan pratinjau di admin.
+   Hanya selector .nk-*, aman dimuat di halaman lain. */
+.nk-line {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  -webkit-justify-content: center; justify-content: center;
+  -webkit-align-items: flex-end; align-items: flex-end;
+  row-gap: .3em; /* baris yang terlipat: garis beam tidak menempel ke lirik di atasnya */
+  margin-bottom: .35em;
+}
+/* Kolom = not + suku katanya, keduanya rata kiri (mulai di garis yang sama),
+   jadi suku kata panjang tidak membuat not bergeser ke tengah. */
+.nk-col {
+  display: -webkit-inline-flex; display: inline-flex;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-align-items: flex-start; align-items: flex-start;
+  margin: 0 .26em;
+}
+/* Baris not: [isi kiri][not][isi kanan]; garis beam digambar per bagian
+   dan diperpanjang ke margin kolom agar menyambung ke kolom tetangga. */
+.nk-row {
+  display: -webkit-flex; display: flex;
+  -webkit-align-self: stretch; align-self: stretch;
+}
+.nk-fill {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0;
+}
+.nk-fl { -webkit-flex: 0 0 0; flex: 0 0 0; }
+.nk-mid {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-flex: 0 0 auto; flex: 0 0 auto;
+}
+.nk-ln { display: block; height: .09em; margin-bottom: .1em; }
+.nk-ln.on { background: currentColor; }
+.nk-fl .nk-ln { margin-left: -.27em; }
+.nk-fr .nk-ln { margin-right: -.27em; }
+.nk-grp { display: -webkit-inline-flex; display: inline-flex; }
+.nk-mid .nk-slurspace { -webkit-align-self: center; align-self: center; }
+.nk-note {
+  display: -webkit-inline-flex; display: inline-flex;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-align-items: center; align-items: center;
+  margin: 0 .06em; line-height: 1;
+}
+.nk-digit { position: relative; font-size: 1em; font-weight: 600; }
+/* Kres (4/) = coretan miring "/" menembus angka; mol (7\) = coretan "\" */
+.nk-acc {
+  position: absolute; left: 50%; top: 50%;
+  width: .08em; height: .95em; margin: -.475em 0 0 -.04em;
+  background: currentColor;
+  -webkit-transform: rotate(32deg); transform: rotate(32deg);
+}
+.nk-acc.down { -webkit-transform: rotate(-32deg); transform: rotate(-32deg); }
+.nk-dot { width: .13em; height: .13em; border-radius: 50%; margin: .07em 0; visibility: hidden; background: currentColor; }
+.nk-dot.on { visibility: visible; }
+.nk-slurspace { height: .3em; width: 85%; }
+.nk-slur { border-bottom: .09em solid currentColor; border-radius: 0 0 60% 60%; }
+.nk-syl { font-size: .6em; margin-top: .2em; font-weight: 400; line-height: 1.2; }
+.nk-bars { display: -webkit-inline-flex; display: inline-flex; }
+.nk-bar { width: .09em; height: 1.55em; background: currentColor; margin: 0 .07em; }
+

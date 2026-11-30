@@ -156,6 +156,7 @@
     var cols = [];
     var si = 0;
     var i = 0;
+    var missing = 0;
     while (i < tokens.length) {
       var tk = tokens[i];
       var sy = syls[si];
@@ -172,7 +173,7 @@
 
       if (!sy || !sy.first) {
         cols.push({ tk: tk, s: sy ? sy.s : '' });
-        if (sy) si++;
+        if (sy) si++; else missing++;
         i++;
         continue;
       }
@@ -212,7 +213,42 @@
       }
       i = end + 1;
     }
+    cols.missing = missing;                          // not yang kehabisan suku kata
+    cols.extra = Math.max(0, syls.length - si);      // suku kata sisa tanpa not
     return cols;
+  }
+
+  /* Cek cepat satu pasang baris: { missing, extra } — dipakai pratinjau admin. */
+  function checkLine(notLine, sylLine) {
+    var cols = pairColumns(parseTokens(notLine), parseSyls(sylLine));
+    return { missing: cols.missing, extra: cols.extra };
+  }
+
+  /* Markup lengkap -> blok [{ lines: [{ not, syl }] }], sama dengan
+     MassItem::compileNotation(): baris kosong memisahkan blok (satu layar). */
+  function parseMarkup(markup) {
+    var text = String(markup || '').replace(/\r\n/g, '\n').replace(/^\s+|\s+$/g, '');
+    if (!text) return [];
+    var chunks = text.split(/\n\s*\n/);
+    var blocks = [];
+    for (var c = 0; c < chunks.length; c++) {
+      var rows = chunks[c].split('\n');
+      var lines = [];
+      var pending = null;
+      for (var r = 0; r < rows.length; r++) {
+        var row = rows[r].replace(/^\s+|\s+$/g, '');
+        if (row.indexOf('not:') === 0) {
+          if (pending !== null) lines.push({ not: pending, syl: '' });
+          pending = row.slice(4).replace(/^\s+|\s+$/g, '');
+        } else if (row.indexOf('syl:') === 0) {
+          lines.push({ not: pending === null ? '' : pending, syl: row.slice(4).replace(/^\s+|\s+$/g, '') });
+          pending = null;
+        }
+      }
+      if (pending !== null) lines.push({ not: pending, syl: '' });
+      if (lines.length) blocks.push({ lines: lines });
+    }
+    return blocks;
   }
 
   function renderLine(notLine, sylLine) {
@@ -290,6 +326,8 @@
   var api = {
     parseTokens: parseTokens,
     parseSyls: parseSyls,
+    parseMarkup: parseMarkup,
+    checkLine: checkLine,
     renderLine: renderLine,
     renderBlock: renderBlock
   };

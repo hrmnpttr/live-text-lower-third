@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Output Full — Liturgia Live</title>
 <link rel="stylesheet" href="/liturgia/css/liturgia.css?v={{ filemtime(public_path('liturgia/css/liturgia.css')) }}">
+<link rel="stylesheet" href="/liturgia/css/notangka.css?v={{ filemtime(public_path('liturgia/css/notangka.css')) }}">
 </head>
 <body class="acc-garis wm-salib">
 <img id="bg-img" alt="">

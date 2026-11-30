@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratinjau not angka — Liturgia Live</title>
+<script>
+  // File statis: muat CSS/JS not angka terbaru (tanpa cache) agar selalu sama dengan output
+  document.write('<link rel="stylesheet" href="/liturgia/css/notangka.css?v=' + Date.now() + '">');
+</script>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #14110d; color: #efe9dc; min-height: 100vh;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  #bar {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 18px; background: #0c0a07; border-bottom: 1px solid #2b261d;
+    font-size: 14px; color: #a99f8c;
+  }
+  #bar strong { color: #efe9dc; font-weight: 600; }
+  #bar .sp { flex: 1; }
+  #bar button {
+    background: #2b261d; color: #efe9dc; border: 1px solid #3b3427; border-radius: 6px;
+    padding: 4px 10px; font-size: 14px; cursor: pointer;
+  }
+  #bar button:hover { background: #3b3427; }
+  #wrap { padding: 24px 28px 60px; }
+  .scr { margin: 0 0 28px; padding: 18px 16px 8px; border: 1px solid #2b261d; border-radius: 10px; }
+  .scr-label { font-size: 13px; letter-spacing: .06em; color: #c9b878; margin: 0 0 10px; }
+  .warn { font-size: 14px; color: #f0b35a; margin: 4px 0 10px; }
+  .ok { font-size: 13px; color: #7fb48a; margin: 4px 0 10px; }
+  #empty { font-size: 18px; color: #8a8170; line-height: 1.6; max-width: 640px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <strong>Pratinjau not angka</strong>
+  <span id="stamp">menunggu ketikan dari form admin…</span>
+  <span class="sp"></span>
+  <button type="button" id="smaller" title="Perkecil">A−</button>
+  <button type="button" id="bigger" title="Perbesar">A+</button>
+</div>
+<div id="wrap">
+  <div id="empty">
+    Belum ada not angka. Buka form <em>Bank Lagu &amp; Doa</em> atau rundown <em>Planning Misa</em>,
+    lalu klik <strong>Pratinjau ↗</strong> di kolom not angka atau mulai mengetik di sana.
+    Halaman ini ikut berubah otomatis setiap kali teks diganti.
+  </div>
+  <div id="out"></div>
+</div>
+
+<script>document.write('<script src="/liturgia/js/notangka.js?v=' + Date.now() + '"><\/script>');</script>
+<script>
+(function () {
+  var KEY = 'lg_nk_preview';
+  var SIZE_KEY = 'lg_nk_preview_size';
+  var out = document.getElementById('out');
+  var empty = document.getElementById('empty');
+  var stamp = document.getElementById('stamp');
+  var size = 40;
+
+  function load(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function save(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
+
+  var saved = parseInt(load(SIZE_KEY), 10);
+  if (saved >= 16 && saved <= 120) size = saved;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function render() {
+    var data = null;
+    try { data = JSON.parse(load(KEY) || 'null'); } catch (e) { data = null; }
+    var markup = data && data.markup ? String(data.markup) : '';
+    var blocks = window.NotAngka.parseMarkup(markup);
+
+    out.innerHTML = '';
+    empty.style.display = blocks.length ? 'none' : '';
+    if (data && data.t) {
+      var d = new Date(data.t);
+      stamp.textContent = 'diperbarui ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
+        + (data.label ? ' — ' + data.label : '');
+    }
+
+    for (var b = 0; b < blocks.length; b++) {
+      var scr = document.createElement('div');
+      scr.className = 'scr';
+      var lab = document.createElement('div');
+      lab.className = 'scr-label';
+      lab.textContent = 'LAYAR ' + (b + 1);
+      scr.appendChild(lab);
+
+      var nk = window.NotAngka.renderBlock(blocks[b].lines);
+      nk.style.fontSize = size + 'px';
+      scr.appendChild(nk);
+
+      // Peringatan jumlah suku kata per baris
+      var notes = [];
+      for (var l = 0; l < blocks[b].lines.length; l++) {
+        var ln = blocks[b].lines[l];
+        if (!ln.syl) { notes.push('Baris ' + (l + 1) + ': belum ada syl:'); continue; }
+        var c = window.NotAngka.checkLine(ln.not, ln.syl);
+        if (c.missing) notes.push('Baris ' + (l + 1) + ': kurang ' + c.missing + ' suku kata (not di ujung tanpa lirik)');
+        if (c.extra) notes.push('Baris ' + (l + 1) + ': lebih ' + c.extra + ' suku kata (tidak tampil)');
+      }
+      var info = document.createElement('div');
+      info.className = notes.length ? 'warn' : 'ok';
+      info.textContent = notes.length ? '⚠ ' + notes.join(' · ') : '✓ jumlah suku kata pas';
+      scr.appendChild(info);
+
+      out.appendChild(scr);
+    }
+  }
+
+  function setSize(n) {
+    size = Math.max(16, Math.min(120, n));
+    save(SIZE_KEY, String(size));
+    render();
+  }
+
+  document.getElementById('smaller').onclick = function () { setSize(size - 6); };
+  document.getElementById('bigger').onclick = function () { setSize(size + 6); };
+
+  // Tab admin menulis ke localStorage; event "storage" memberi tahu tab ini
+  window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+  render();
+})();
+</script>
+</body>
+</html>

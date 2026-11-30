@@ -37,6 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->renderHook('panels::footer', fn () => view('filament.footer'))
+            ->renderHook('panels::body.end', fn () => view('filament.notation-preview-script'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

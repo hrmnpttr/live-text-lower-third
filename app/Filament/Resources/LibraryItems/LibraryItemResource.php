@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\LibraryItems;
 
 use App\Filament\Resources\LibraryItems\Pages\ManageLibraryItems;
+use App\Filament\Support\NotationPreview;
 use App\Models\LibraryItem;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -57,11 +58,11 @@ class LibraryItemResource extends Resource
                     TextInput::make('name')
                         ->label('Nama bagian')
                         ->placeholder('Refren / Ayat 1 / Bait 2'),
-                    Textarea::make('notation')
+                    NotationPreview::apply(Textarea::make('notation'))
                         ->label('Not angka (opsional)')
                         ->rows(4)
-                        ->placeholder("not: 1 2 | 3 3 [.3] ([43]) | 5 . ||\nsyl: Sung- guh | ba- ik me- nya- | nyi. _")
-                        ->helperText("Baris berpasangan not:/syl:. [43]=garis atas, [[..]]=dobel, 1'=titik atas, 1,=titik bawah, (x)=lengkung, _=tanpa suku kata."),
+                        ->placeholder("not: 1 2 | 3 3 [.3] ([43]) | 5 . ||\nsyl: Sung- guh | ba- ik me- nya- | nyi.")
+                        ->helperText(NotationPreview::HELP),
                     Textarea::make('body')
                         ->label('Teks / lirik')
                         ->rows(5)

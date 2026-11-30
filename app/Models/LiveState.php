@@ -108,6 +108,7 @@ class LiveState extends Model
             public_path('liturgia/js/ws.js'),
             public_path('liturgia/js/notangka.js'),
             public_path('liturgia/css/liturgia.css'),
+            public_path('liturgia/css/notangka.css'),
             resource_path('views/output/full.blade.php'),
             resource_path('views/output/lower.blade.php'),
             resource_path('views/control.blade.php'),

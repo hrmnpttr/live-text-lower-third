@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Output Lower Third — Liturgia Live</title>
 <link rel="stylesheet" href="/liturgia/css/liturgia.css?v={{ filemtime(public_path('liturgia/css/liturgia.css')) }}">
+<link rel="stylesheet" href="/liturgia/css/notangka.css?v={{ filemtime(public_path('liturgia/css/notangka.css')) }}">
 <style>html, body { background: transparent !important; }</style>
 </head>
 <body class="preset-scrim acc-garis wm-none">
