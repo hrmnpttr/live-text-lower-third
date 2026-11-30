@@ -9,7 +9,8 @@
     rundown: null,
     rundownMassId: null,
     lastKey: '',
-    pageCache: {}
+    pageCache: {},
+    fullScale: 1
   };
 
   function esc(s) {
@@ -375,8 +376,20 @@
 
   /* ---------- ORKESTRASI ---------- */
 
+  /* Skala teks output full (dari kontrol, mis. 200% untuk videotron).
+     Bila berubah: set variabel CSS lalu paginasi ulang dari nol. */
+  function applyFullScale(percent) {
+    var scale = (percent || 100) / 100;
+    if (scale === S.fullScale) return;
+    S.fullScale = scale;
+    document.documentElement.style.setProperty('--fscale', String(scale));
+    S.pageCache = {};
+    S.lastKey = '';
+  }
+
   function render() {
     if (!S.state) return;
+    if (S.page === 'full') applyFullScale(S.state.full_scale);
     applyTheme(S.state.theme);
     var body = document.body;
     body.className = body.className.replace(/\balign-(left|center|right)\b/g, '');

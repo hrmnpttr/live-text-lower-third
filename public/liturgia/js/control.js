@@ -63,6 +63,12 @@
       abtns[a].className = abtns[a].getAttribute('data-align') === (state.align || 'center')
         ? 'active' : '';
     }
+    var scale = state.full_scale || 100;
+    $('scale-now').textContent = scale + '%';
+    var sbtns = document.querySelectorAll('#scales button[data-scale]');
+    for (var sc = 0; sc < sbtns.length; sc++) {
+      sbtns[sc].className = +sbtns[sc].getAttribute('data-scale') === scale ? 'active' : '';
+    }
     if (state.theme && document.activeElement !== $('theme')) $('theme').value = state.theme.id;
     if (document.activeElement !== $('mass') && state.mass_id) $('mass').value = state.mass_id;
   }
@@ -195,6 +201,16 @@
     };
   }
   $('theme').onchange = function () { post('theme', { theme_id: this.value || 0 }); };
+  // Ukuran teks output full: preset 100/150/200% atau langkah ±10% (batas 50–300%)
+  var scaleBtns = document.querySelectorAll('#scales button');
+  for (var si = 0; si < scaleBtns.length; si++) {
+    scaleBtns[si].onclick = function () {
+      var cur = (state && state.full_scale) || 100;
+      var preset = this.getAttribute('data-scale');
+      var next = preset ? +preset : cur + (+this.getAttribute('data-step'));
+      post('scale', { scale: Math.max(50, Math.min(300, next)) });
+    };
+  }
 
   var modeBtns = document.querySelectorAll('#modes button');
   for (var i = 0; i < modeBtns.length; i++) {

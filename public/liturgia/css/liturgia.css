@@ -93,6 +93,17 @@ body.acc-bulat #wm-circle { display: block; }
 .block-text .cue { display: block; font-size: 26px; font-style: italic; opacity: .55; }
 body.out-full .nk-block { font-size: 46px; }
 
+/* Skala teks output full — diatur dari kontrol (50–300%) lewat --fscale.
+   Browser tanpa dukungan var() mengabaikan baris ini dan memakai ukuran px di atas.
+   Not angka memakai satuan em sehingga ikut membesar. */
+body.out-full #kicker { font-size: calc(30px * var(--fscale, 1)); min-height: calc(38px * var(--fscale, 1)); }
+body.out-full #title { font-size: calc(46px * var(--fscale, 1)); margin-bottom: calc(26px * var(--fscale, 1)); }
+body.out-full .block { margin-bottom: calc(34px * var(--fscale, 1)); }
+body.out-full .block-label { font-size: calc(27px * var(--fscale, 1)); margin-bottom: calc(10px * var(--fscale, 1)); }
+body.out-full .block-text { font-size: calc(44px * var(--fscale, 1)); }
+body.out-full .block-text .cue { font-size: calc(26px * var(--fscale, 1)); }
+body.out-full .nk-block { font-size: calc(46px * var(--fscale, 1)); }
+
 /* Indikator halaman (kanan bawah, halus) */
 #pageinfo { position: absolute; right: 30px; bottom: 18px; font-size: 20px; opacity: .4; z-index: 4; }
 

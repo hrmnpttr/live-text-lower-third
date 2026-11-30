@@ -85,6 +85,15 @@ details summary { cursor: pointer; color: #9aa1b0; font-size: 13px; }
         <button data-align="right">Kanan</button>
       </div>
 
+      <label style="margin-top:10px">Ukuran teks output full (proyektor/videotron) — <span id="scale-now">100%</span></label>
+      <div class="modes" style="margin-top:0" id="scales">
+        <button data-step="-10" title="Perkecil 10%">&minus;</button>
+        <button data-scale="100">100%</button>
+        <button data-scale="150">150%</button>
+        <button data-scale="200">200%</button>
+        <button data-step="10" title="Perbesar 10%">+</button>
+      </div>
+
       <div class="row" style="margin-top:10px">
         <div>
           <label>Preset lower third</label>

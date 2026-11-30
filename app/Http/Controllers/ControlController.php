@@ -124,6 +124,12 @@ class ControlController extends Controller
                 $state->theme_id = $request->integer('theme_id') ?: null;
                 break;
 
+            case 'scale':
+                // Ukuran teks output full (videotron/proyektor), 50–300%
+                LiveState::setFullScale($request->integer('scale', 100));
+                $state->updated_at = now();
+                break;
+
             case 'quick':
                 $state->quick = [
                     'header' => (string) $request->input('header', ''),
