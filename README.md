@@ -19,6 +19,7 @@ Dibangun dengan Laravel 12, Filament 5, dan Laravel Reverb. Halaman output ditul
 - **Gambar rundown** — item bisa berisi gambar (mis. thumbnail pembukaan) yang tampil menutup layar penuh di kedua output.
 - **Export/import ZIP** — pilih misa di tabel → export; file zip berisi data + semua gambar yang direferensikan. Siapkan ibadah di rumah, import di gereja.
 - **Import EasyWorship** — baca `Songs.db` + `SongWords.db` langsung; lirik RTF dikonversi ke teks polos, tiap slide menjadi satu bagian lagu.
+- **Server MCP untuk agen AI** — agen (mis. Hermes) bisa mengisi bank lagu termasuk not angka dan menyusun planning misa lewat MCP (HTTP ber-token atau stdio). Tanpa tool hapus. Lihat [docs/MCP.md](docs/MCP.md).
 
 ## Kebutuhan
 
@@ -38,9 +39,11 @@ php artisan make:filament-user # akun admin
 ## Menjalankan
 
 ```bash
-php artisan serve --host=0.0.0.0 --port=8000   # web
-php artisan reverb:start                        # websocket (port 8080)
+PHP_CLI_SERVER_WORKERS=4 php artisan serve --host=0.0.0.0 --port=8000 --no-reload   # web + MCP
+php artisan reverb:start                                                            # websocket (port 8080)
 ```
+
+`--host=0.0.0.0` agar bisa dibuka dari perangkat lain di jaringan; Reverb wajib untuk sinkron kontrol ↔ output. Detail akses LAN dan MCP: [docs/MCP.md](docs/MCP.md).
 
 | Halaman | URL | Untuk |
 |---|---|---|

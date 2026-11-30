@@ -19,6 +19,7 @@ Built with Laravel 12, Filament 5, and Laravel Reverb. Output pages are written 
 - **Rundown images** — an item can contain an image (e.g., an opening thumbnail) displayed full screen on both outputs.
 - **ZIP export/import** — select services in the table → export; the zip contains the data plus all referenced images. Prepare at home, import at church.
 - **EasyWorship import** — reads `Songs.db` + `SongWords.db` directly; RTF lyrics are converted to plain text, each slide becomes a song section.
+- **MCP server for AI agents** — an agent (e.g. Hermes) can fill the song bank, including numbered notation, and build mass plans over MCP (token-protected HTTP or stdio). No delete tools. See [docs/MCP.md](docs/MCP.md) (Indonesian).
 
 ## Requirements
 
@@ -38,9 +39,11 @@ php artisan make:filament-user # admin account
 ## Running
 
 ```bash
-php artisan serve --host=0.0.0.0 --port=8000   # web
-php artisan reverb:start                        # websocket (port 8080)
+PHP_CLI_SERVER_WORKERS=4 php artisan serve --host=0.0.0.0 --port=8000 --no-reload   # web + MCP
+php artisan reverb:start                                                            # websocket (port 8080)
 ```
+
+`--host=0.0.0.0` makes it reachable from other devices on the network; Reverb is required for control ↔ output sync. LAN and MCP details: [docs/MCP.md](docs/MCP.md).
 
 | Page | URL | For |
 |---|---|---|
