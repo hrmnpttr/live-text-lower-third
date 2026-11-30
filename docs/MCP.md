@@ -42,14 +42,13 @@ Server: `App\Mcp\Servers\LiturgiaServer` (paket resmi `laravel/mcp`). Dua cara t
 
 ### a. HTTP — agen di komputer lain (LAN)
 
-1. Buat token acak lalu isi di `.env` server:
-   ```bash
-   php -r "echo bin2hex(random_bytes(24)), PHP_EOL;"
-   ```
-   ```
-   LITURGIA_MCP_TOKEN=<token-tadi>
-   ```
-   Token kosong = endpoint MCP HTTP mati (respons 503).
+1. Buat token di **Admin → Token MCP** → tombol **Buat token**. Token tampil **sekali saja** — salin saat itu juga
+   (yang disimpan hanya hash-nya, di `storage/app/private/liturgia-settings.json`). Hilang? Buat token baru;
+   token lama otomatis tidak berlaku. Tombol **Cabut token** mematikan akses.
+
+   Alternatif lama tetap didukung: isi `LITURGIA_MCP_TOKEN=<token>` di `.env` server
+   (buat acak dengan `php -r "echo bin2hex(random_bytes(24)), PHP_EOL;"`).
+   Tanpa token sama sekali = endpoint MCP HTTP mati (respons 503).
 2. Di agen, daftarkan server MCP *Streamable HTTP*:
    - URL: `http://IP-SERVER:8000/mcp/liturgia`
    - Header: `Authorization: Bearer <token-tadi>`
@@ -150,5 +149,5 @@ Sintaks lengkap not angka ada di README (bagian *Sintaks not angka*), di instruk
 ## 5. Keamanan data
 
 - Setiap tool input menulis ke database aplikasi. Lakukan **Admin → Planning Misa → Export semua** sebelum sesi input besar.
-- Endpoint HTTP hanya aktif bila `LITURGIA_MCP_TOKEN` diisi; jangan bagikan token, ganti bila bocor.
+- Endpoint HTTP hanya aktif bila ada token (Admin → Token MCP atau `LITURGIA_MCP_TOKEN`); jangan bagikan token — bila bocor, buat token baru atau cabut di admin.
 - Perubahan rundown oleh agen tampil di `/control` setelah misa dipilih ulang (refresh halaman kontrol).
