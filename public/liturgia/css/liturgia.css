@@ -104,17 +104,6 @@ body.out-full .block-text { font-size: calc(44px * var(--fscale, 1)); }
 body.out-full .block-text .cue { font-size: calc(26px * var(--fscale, 1)); }
 body.out-full .nk-block { font-size: calc(46px * var(--fscale, 1)); }
 
-/* Background "hitam polos" saat tayang (dipilih dari kontrol): hanya teks di atas hitam —
-   tanpa foto/tint tema, garis aksen, watermark, dan tanpa judul misa/romo/logo di bawah.
-   !important karena beberapa elemen di-display lewat style inline dari JS. */
-body.out-full.bg-black { background: #000; }
-body.out-full.bg-black #bg,
-body.out-full.bg-black #bg-img,
-body.out-full.bg-black .acc-line,
-body.out-full.bg-black #wm-circle,
-body.out-full.bg-black #wm-img,
-body.out-full.bg-black #meta { display: none !important; }
-
 /* Indikator halaman (kanan bawah, halus) */
 #pageinfo { position: absolute; right: 30px; bottom: 18px; font-size: 20px; opacity: .4; z-index: 4; }
 

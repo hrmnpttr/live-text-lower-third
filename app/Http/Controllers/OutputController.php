@@ -30,6 +30,8 @@ class OutputController extends Controller
         return [
             'key' => config('broadcasting.connections.reverb.key', env('REVERB_APP_KEY')),
             'port' => (int) ($reverb['port'] ?? env('REVERB_PORT', 8080)),
+            // Versi file saat halaman dirender — dibandingkan dengan state.build untuk reload otomatis
+            'build' => \App\Models\LiveState::assetBuild(),
         ];
     }
 }

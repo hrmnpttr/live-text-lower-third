@@ -36,7 +36,7 @@ class Standby extends Page
     public function mount(): void
     {
         $this->form->fill([
-            'standby_mode' => LiveSettings::get('standby_mode', 'theme'),
+            'standby_mode' => LiveSettings::get('standby_mode', 'black'),
             'standby_image' => LiveSettings::get('standby_image'),
         ]);
     }
@@ -46,18 +46,18 @@ class Standby extends Page
         return $schema
             ->components([
                 Radio::make('standby_mode')
-                    ->label('Saat standby, output full menampilkan')
+                    ->label('Saat Clear (dan saat Lower saja / belum pilih misa), output full menampilkan')
                     ->options([
-                        'theme' => 'Background tema',
-                        'black' => 'Layar hitam polos',
+                        'black' => 'Hitam polos (bawaan)',
                         'image' => 'Foto standby',
+                        'theme' => 'Background tema + judul misa',
                     ])
                     ->descriptions([
-                        'theme' => 'Seperti sebelumnya: background, watermark, dan nama misa dari tema.',
-                        'black' => 'Layar gelap total — cocok untuk videotron/proyektor saat tidak ada teks.',
-                        'image' => 'Foto di bawah ditampilkan menutup layar penuh.',
+                        'black' => 'Layar hitam total, tanpa tulisan apa pun — cocok untuk videotron/proyektor.',
+                        'image' => 'Foto di bawah ditampilkan menutup layar penuh, tanpa tulisan.',
+                        'theme' => 'Perilaku lama: background, watermark, serta nama misa dan romo di bawah tetap tampil.',
                     ])
-                    ->default('theme')
+                    ->default('black')
                     ->required(),
                 FileUpload::make('standby_image')
                     ->label('Foto standby')

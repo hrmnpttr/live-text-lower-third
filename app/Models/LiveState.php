@@ -17,9 +17,6 @@ class LiveState extends Model
     /** Layar standby output full: background tema (perilaku lama), hitam polos, atau foto. */
     public const STANDBY_MODES = ['theme', 'black', 'image'];
 
-    /** Background output full saat tayang: tema (perilaku lama) atau hitam polos tanpa judul misa. */
-    public const FULL_BG_MODES = ['theme', 'black'];
-
     protected $fillable = [
         'mass_id', 'item_index', 'block_index', 'mode', 'paused',
         'preset', 'align', 'badge', 'theme_id', 'quick', 'updated_by',
@@ -69,18 +66,19 @@ class LiveState extends Model
 
     /**
      * Layar standby output full — tampil saat Clear, "Lower saja", atau
-     * belum ada misa/item. Mode "image" tanpa foto jatuh ke "theme".
+     * belum ada misa/item. Bawaan: hitam polos tanpa tulisan apa pun.
+     * Mode "image" tanpa foto juga jatuh ke hitam polos.
      *
      * @return array{mode: string, image: ?string, has_image: bool}
      */
     public static function standby(): array
     {
-        $mode = (string) LiveSettings::get('standby_mode', 'theme');
+        $mode = (string) LiveSettings::get('standby_mode', 'black');
         $path = LiveSettings::get('standby_image');
         $hasImage = is_string($path) && $path !== '' && Storage::disk('public')->exists($path);
 
         if (! in_array($mode, self::STANDBY_MODES, true) || ($mode === 'image' && ! $hasImage)) {
-            $mode = 'theme';
+            $mode = 'black';
         }
 
         return [
@@ -97,25 +95,32 @@ class LiveState extends Model
         }
     }
 
-    public static function fullBackground(): string
+    /**
+     * "Versi" tampilan = waktu ubah terbaru file JS/CSS/view output & kontrol.
+     * Halaman yang dibuka sebelum update membandingkan nilai ini dan me-reload
+     * sendiri — agar OBS/videotron tidak tertinggal memakai kode lama.
+     */
+    public static function assetBuild(): int
     {
-        $mode = (string) LiveSettings::get('full_background', 'theme');
+        $files = [
+            public_path('liturgia/js/output.js'),
+            public_path('liturgia/js/control.js'),
+            public_path('liturgia/js/ws.js'),
+            public_path('liturgia/js/notangka.js'),
+            public_path('liturgia/css/liturgia.css'),
+            resource_path('views/output/full.blade.php'),
+            resource_path('views/output/lower.blade.php'),
+            resource_path('views/control.blade.php'),
+        ];
 
-        return in_array($mode, self::FULL_BG_MODES, true) ? $mode : 'theme';
-    }
-
-    public static function setFullBackground(string $mode): void
-    {
-        if (in_array($mode, self::FULL_BG_MODES, true)) {
-            LiveSettings::set(['full_background' => $mode]);
-        }
+        return (int) max(array_map(fn (string $f) => (int) @filemtime($f), $files));
     }
 
     public function payload(): array
     {
         return [
+            'build' => self::assetBuild(),
             'full_scale' => self::fullScale(),
-            'full_bg' => self::fullBackground(),
             'standby' => self::standby(),
             'mass_id' => $this->mass_id,
             'item' => (int) $this->item_index,

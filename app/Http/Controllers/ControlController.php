@@ -130,15 +130,9 @@ class ControlController extends Controller
                 $state->updated_at = now();
                 break;
 
-            case 'fullbg':
-                // Background output full saat tayang: theme | black (tanpa judul misa)
-                LiveState::setFullBackground((string) $request->input('fullbg', 'theme'));
-                $state->updated_at = now();
-                break;
-
             case 'standby':
-                // Layar standby output full: theme | black | image
-                LiveState::setStandbyMode((string) $request->input('standby', 'theme'));
+                // Tampilan output full saat Clear: black (bawaan) | image | theme
+                LiveState::setStandbyMode((string) $request->input('standby', 'black'));
                 $state->updated_at = now();
                 break;
 
