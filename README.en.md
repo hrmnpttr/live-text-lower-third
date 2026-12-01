@@ -74,7 +74,7 @@ syl: Mu _ ya Tu- | han. _ _
 | `[4 3]` | continuous beam, each note its own syllable |
 | `[[..]]` / `[1 [. 1]]` | double beam / double beam over part of a group |
 | `[da-]` / `[mai di]` (syl line) | syllable group for one note group: `[5 4]`+`[da-]` = melisma, `[3 2]`+`[mai di]` = one per note |
-| `(x)` | slur |
+| `(x)` / `([5 . .] [5) . .]` | slur on one column / spanning several columns |
 | `\|` / `\|\|` | bar line / final bar |
 | `_` (syl line) | no syllable |
 

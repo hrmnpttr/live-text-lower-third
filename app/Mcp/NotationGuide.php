@@ -34,7 +34,10 @@ class NotationGuide
           `7\` = mol, turun ½ nada (angka dicoret `\`, mis. 7 → sa). Boleh digabung: `4/'`, `7\,`
         - `.` = titik durasi: nada sebelumnya ditahan (kolom sendiri, mis. `3 .`)
         - `[ … ]` = garis atas (beam); `[[ … ]]` = garis atas dobel
-        - `( … )` = lengkung/slur; boleh membungkus satu kolom `([43])` atau beberapa `([43] [46])`
+        - `( … )` = lengkung/slur; satu kolom `([43])` = busur kecil; beberapa kolom `([43] [46])` = SATU
+          lengkung menyambung, boleh melewati birama `(5 | 5)`. Contoh nada diikat: `([5 . .] [5) . .]`
+          = garis atas di tiap `5 . .`, lengkung dari 5 pertama ke 5 kedua; 5 kedua (nada diikat)
+          diberi `_` di syl, mis. `syl: ya- _`.
         - `|` = garis birama; `||` = garis penutup
         - `_` (hanya di baris syl) = not tanpa suku kata (nada ditahan, melisma, istirahat)
 
@@ -95,7 +98,8 @@ class NotationGuide
         - angka dicoret garis miring naik `/` (kres) → `4/`; dicoret miring turun `\` (mol) → `7\`
         - titik yang berdiri di posisi ketukan sendiri → `.`
         - titik yang ikut di bawah garis beam bersama angka → `[.6]` (atau `[. 6]` bila 6 punya suku kata sendiri)
-        - busur melengkung yang menghubungkan beberapa not → `( … )`
+        - busur melengkung yang menghubungkan beberapa not → `( … )` mulai di not pertama, tutup tepat
+          setelah not terakhir yang dicakup, mis. `([5 . .] [5) . .]`
         - garis birama tunggal → `|`; garis ganda di akhir lagu/bagian → `||`
         - lirik "Tu - han" (tanda hubung di partitur) → `Tu- han`
 

@@ -63,7 +63,7 @@ class LiturgiaServer extends Server
         - Spasi memisahkan KOLOM; satu kolom = satu suku kata. Tanpa spasi = satu suku kata untuk beberapa not.
         - `[43]` garis atas, 4 dan 3 satu suku kata; `[4 3]` garis atas menyambung, tiap not suku kata sendiri.
         - `[[2127,]]` garis dobel; bersarang `[1 [. 1]]` = garis tunggal di atas semua, garis dobel hanya di `. 1`.
-        - `(x)` lengkung/slur, mis. `([43])`
+        - `(x)` lengkung/slur, mis. `([43])`; beberapa kolom = satu lengkung menyambung: `([5 . .] [5) . .]`
         - `|` garis birama, `||` penutup
         - Di baris syl: satu suku kata per kolom not, dipisah spasi; `_` = not tanpa suku kata; `|` boleh untuk kerapian.
           Grup syl `[ ]` dipasangkan ke grup not `[ ]`: `[5 4]`+`[da-]` = melisma, `[3 2]`+`[mai di]` = satu per kolom,

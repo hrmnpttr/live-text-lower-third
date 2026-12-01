@@ -7,11 +7,13 @@
      [4 3]     garis atas menyambung, tiap not suku kata sendiri (pakai spasi)
      [[2127,]] garis dobel
      [1 [. 1]] bersarang: garis tunggal di atas semua, dobel hanya di ". 1"
-     (x)   lengkung/slur di bawah kolom
+     (x)   lengkung/slur; ( ... ) boleh mencakup beberapa kolom dan birama:
+           ([5 . .] [5) . .] = lengkung dari 5 pertama ke 5 kedua
      |     garis birama            ||   selesai
      _     (di baris syl) tanpa suku kata
    Baris "not:" berpasangan dengan "syl:"; satu kolom (dipisah spasi) = satu
-   suku kata. Kolom titik "." saja tidak butuh suku kata ("_" di syl boleh).
+   suku kata. Kolom titik "." saja tidak butuh suku kata ("_" untuk titik ala
+   format lama tetap dikenali bila jumlahnya pas).
    Di syl boleh [ ] untuk grup, dipasangkan ke grup [ ] di baris not:
    not [5 4] + syl [da-] = "da-" untuk 5 dan 4 (melisma);
    not [61] + syl [sih- an] = tiap angka satu suku kata. Kurung syl tidak tampil. */
@@ -20,16 +22,17 @@
     return c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '\f' || c === '\v' || c === ' ';
   }
 
-  /* Hasil: daftar kolom { notes, ids, level, slur, dotOnly } dan birama { bar }.
+  /* Hasil: daftar kolom { notes, ids, level, slurId, slur, dotOnly } dan birama { bar }.
      ids = id grup kurung yang membungkus kolom, dari luar ke dalam;
-     level = jumlah garis beam di atas kolom. */
+     level = jumlah garis beam di atas kolom;
+     slurId = id lengkung ( ) yang mencakup kolom (0 = tanpa lengkung). */
   function parseTokens(notLine) {
     var s = String(notLine || '');
     var tokens = [];
     var stack = [];
     var nextId = 1;
-    var slurDepth = 0;
-    var pendingSlur = false;
+    var slurs = [];
+    var nextSlur = 1;
     var cur = null;
 
     function endCol() {
@@ -41,12 +44,6 @@
       cur.dotOnly = dotOnly;
       tokens.push(cur);
       cur = null;
-    }
-
-    function lastCol() {
-      if (cur) return cur;
-      var t = tokens.length ? tokens[tokens.length - 1] : null;
-      return t && !t.bar ? t : null;
     }
 
     for (var i = 0; i < s.length; i++) {
@@ -66,21 +63,16 @@
       if (c === ']') { endCol(); if (stack.length) stack.pop(); continue; }
 
       if (c === '(') {
-        slurDepth++;
-        if (cur) cur.slur = true; else pendingSlur = true;
+        slurs.push(nextSlur++);
+        if (cur && !cur.slurId) { cur.slurId = slurs[slurs.length - 1]; cur.slur = true; }
         continue;
       }
-      if (c === ')') {
-        if (slurDepth) slurDepth--;
-        var lc = lastCol();
-        if (lc) lc.slur = true;
-        continue;
-      }
+      if (c === ')') { slurs.pop(); continue; }
 
       if ((c >= '0' && c <= '9') || c === '.') {
         if (!cur) {
-          cur = { notes: [], ids: stack.slice(), level: stack.length, slur: slurDepth > 0 || pendingSlur };
-          pendingSlur = false;
+          var sid = slurs.length ? slurs[slurs.length - 1] : 0;
+          cur = { notes: [], ids: stack.slice(), level: stack.length, slurId: sid, slur: sid > 0 };
         }
         cur.notes.push({ d: c, oct: 0 });
         continue;
@@ -152,7 +144,7 @@
          [mai di]  di bawah [3 2]  -> satu suku kata per kolom
          [sih- an] di bawah [6,1]  -> kolom dipecah, satu suku kata per angka
        Garis beam tetap utuh karena id grupnya sama. */
-  function pairColumns(tokens, syls) {
+  function pairColumns(tokens, syls, dotsTakeUnderscore) {
     var cols = [];
     var si = 0;
     var i = 0;
@@ -164,8 +156,8 @@
       if (tk.bar) { cols.push({ tk: tk, s: '' }); i++; continue; }
 
       if (tk.dotOnly) {
-        // Titik durasi: pakai "_" bila ditulis (format lama), selain itu lewati
-        if (sy && sy.s === '_' && !sy.g) si++;
+        // Titik durasi: format lama menulis "_" untuk titik; format baru melewatinya
+        if (dotsTakeUnderscore && sy && sy.s === '_' && !sy.g) si++;
         cols.push({ tk: tk, s: '' });
         i++;
         continue;
@@ -203,7 +195,7 @@
           for (var j = 0; j < t.notes.length; j++) {
             var isDot = t.notes[j].d === '.';
             cols.push({
-              tk: { notes: [t.notes[j]], ids: t.ids, level: t.level, slur: t.slur, dotOnly: isDot },
+              tk: { notes: [t.notes[j]], ids: t.ids, level: t.level, slurId: t.slurId, slur: t.slur, dotOnly: isDot },
               s: isDot ? '' : (group[gi] ? group[gi++].s : '')
             });
           }
@@ -218,9 +210,18 @@
     return cols;
   }
 
+  /* Titik "." memakai "_" (format lama) hanya bila itu membuat jumlahnya pas;
+     jadi "_" untuk nada yang diikat, mis. ([5 . .] [5) . .] + "ya- _", tidak dimakan titik. */
+  function pairBest(tokens, syls) {
+    var a = pairColumns(tokens, syls, false);
+    if (!a.missing && !a.extra) return a;
+    var b = pairColumns(tokens, syls, true);
+    return b.missing + b.extra < a.missing + a.extra ? b : a;
+  }
+
   /* Cek cepat satu pasang baris: { missing, extra } — dipakai pratinjau admin. */
   function checkLine(notLine, sylLine) {
-    var cols = pairColumns(parseTokens(notLine), parseSyls(sylLine));
+    var cols = pairBest(parseTokens(notLine), parseSyls(sylLine));
     return { missing: cols.missing, extra: cols.extra };
   }
 
@@ -251,8 +252,16 @@
     return blocks;
   }
 
+  /* Id lengkung kolom bukan-birama terdekat ke kiri (dir -1) / kanan (dir 1). */
+  function slurNear(cols, i, dir) {
+    for (var j = i + dir; j >= 0 && j < cols.length; j += dir) {
+      if (!cols[j].tk.bar) return cols[j].tk.slurId || 0;
+    }
+    return 0;
+  }
+
   function renderLine(notLine, sylLine) {
-    var cols = pairColumns(parseTokens(notLine), parseSyls(sylLine));
+    var cols = pairBest(parseTokens(notLine), parseSyls(sylLine));
     var line = el('div', 'nk-line');
     var i, k, tk;
 
@@ -271,7 +280,9 @@
         var bl = el('span', 'nk-bars', bc);
         el('span', 'nk-bar', bl);
         if (tk.bar === 2) el('span', 'nk-bar', bl);
-        el('span', 'nk-slurspace', bc);
+        // Lengkung yang melewati garis birama (mis. nada diikat ke birama berikutnya)
+        var through = slurNear(cols, i, -1);
+        el('span', 'nk-slurspace' + (through && through === slurNear(cols, i, 1) ? ' nk-slur-bar' : ''), bc);
         el('span', 'nk-syl', bc).innerHTML = '&nbsp;';
         continue;
       }
@@ -303,8 +314,17 @@
         el('span', 'nk-dot' + (n.oct < 0 ? ' on' : ''), nw);
       }
 
-      // Lengkung di bawah not (bukan selebar suku kata)
-      el('span', 'nk-slurspace' + (tk.slur ? ' nk-slur' : ''), mid);
+      // Lengkung di bawah not: satu kolom = busur; beberapa kolom = awal, tengah, akhir
+      // yang menyambung lewat isi kiri/kanan kolom (seperti garis beam)
+      var sc = '';
+      if (tk.slurId) {
+        var sp = slurNear(cols, i, -1) === tk.slurId;
+        var sn = slurNear(cols, i, 1) === tk.slurId;
+        sc = sp && sn ? ' nk-slur-mid' : sn ? ' nk-slur-start' : sp ? ' nk-slur-end' : ' nk-slur';
+        if (sp) el('span', 'nk-sl', fl);
+        if (sn) el('span', 'nk-sl', fr);
+      }
+      el('span', 'nk-slurspace' + sc, mid);
 
       var s = cols[i].s;
       var sylEl = el('span', 'nk-syl', col);

@@ -95,6 +95,7 @@ class NotationChecker
         $seg = 0;    // potongan antar garis birama
         $cur = null; // null = tidak ada kolom terbuka; selain itu: jumlah angka (bukan titik) di kolom
         $curGroup = 0;
+        $slur = 0;   // kedalaman kurung lengkung ( )
 
         $end = function () use (&$cur, &$columns, &$curGroup, &$seg): void {
             if ($cur !== null) {
@@ -122,6 +123,14 @@ class NotationChecker
                 } else {
                     $depth--;
                 }
+            } elseif ($c === '(') {
+                $slur++;
+            } elseif ($c === ')') {
+                if ($slur === 0) {
+                    $problems[] = 'ada ")" tanpa pasangan "(" — lengkung tidak tergambar';
+                } else {
+                    $slur--;
+                }
             } elseif (ctype_digit($c) || $c === '.') {
                 if ($cur === null) {
                     $curGroup = $depth > 0 ? $gid : 0;
@@ -133,6 +142,9 @@ class NotationChecker
 
         if ($depth > 0) {
             $problems[] = "{$depth} kurung \"[\" belum ditutup \"]\"";
+        }
+        if ($slur > 0) {
+            $problems[] = "{$slur} lengkung \"(\" belum ditutup \")\" — lengkung akan sampai ujung baris";
         }
 
         return $columns;
@@ -202,17 +214,50 @@ class NotationChecker
             $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$p}";
         }
 
-        // Pasangkan seperti pairColumns() di notangka.js
+        // Seperti pairBest() di notangka.js: titik memakai "_" (format lama) hanya bila itu lebih pas
+        $plain = $this->simulate($columns, $syls, false);
+        $best = $plain;
+        if ($plain['need'] !== $plain['have']) {
+            $old = $this->simulate($columns, $syls, true);
+            if (abs($old['need'] - $old['have']) < abs($plain['need'] - $plain['have'])) {
+                $best = $old;
+            }
+        }
+        ['need' => $need, 'have' => $have] = $best;
+        foreach ($best['groups'] as $g) {
+            $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$g}";
+        }
+
+        if ($need > $have) {
+            $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$need} not vs {$have} suku kata — kurang ".($need - $have)
+                .'. Tambah suku kata atau "_" (not tanpa lirik), atau gabungkan not satu suku kata tanpa spasi, mis. [54].';
+        } elseif ($need < $have) {
+            $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$need} not vs {$have} suku kata — lebih ".($have - $need)
+                .'. Bila tiap not punya suku kata sendiri: pisahkan not dengan spasi, mis. [5 4], atau kelompokkan di syl, mis. not [54] + syl [da- mai].';
+        }
+    }
+
+    /**
+     * Pasangkan kolom dengan suku kata seperti pairColumns() di notangka.js.
+     *
+     * @param  array<int, array{dot: bool, digits: int, group: int, seg: int}>  $columns
+     * @param  array<int, array{s: string, g: int, first: bool, size: int}>  $syls
+     * @return array{need: int, have: int, groups: array<int, string>}
+     */
+    private function simulate(array $columns, array $syls, bool $dotsTakeUnderscore): array
+    {
         $si = 0;
         $need = 0;
         $dotUnderscore = 0;
+        $groups = [];
         $n = count($columns);
+
         for ($i = 0; $i < $n; $i++) {
             $col = $columns[$i];
             $sy = $syls[$si] ?? null;
 
             if ($col['dot']) {
-                if ($sy !== null && $sy['s'] === '_' && $sy['g'] === 0) {
+                if ($dotsTakeUnderscore && $sy !== null && $sy['s'] === '_' && $sy['g'] === 0) {
                     $si++;
                     $dotUnderscore++;
                 }
@@ -244,23 +289,15 @@ class NotationChecker
                 }
             }
             $k = $sy['size'];
-            $words = implode(' ', array_column(array_slice($syls, $si, $k), 's'));
             if ($k > $noteCols && $k !== $digits) {
-                $warnings[] = "Blok {$blockNo} baris {$lineNo}: grup syl [{$words}] berisi {$k} suku kata, "
-                    ."padahal grup not di bawahnya hanya {$noteCols} kolom ({$digits} angka).";
+                $words = implode(' ', array_column(array_slice($syls, $si, $k), 's'));
+                $groups[] = "grup syl [{$words}] berisi {$k} suku kata, padahal grup not di bawahnya hanya {$noteCols} kolom ({$digits} angka).";
             }
             $need += $k;
             $si += $k;
             $i = $end;
         }
-        $have = count($syls) - $dotUnderscore;
 
-        if ($need > $have) {
-            $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$need} not vs {$have} suku kata — kurang ".($need - $have)
-                .'. Tambah suku kata atau "_" (not tanpa lirik), atau gabungkan not satu suku kata tanpa spasi, mis. [54].';
-        } elseif ($need < $have) {
-            $warnings[] = "Blok {$blockNo} baris {$lineNo}: {$need} not vs {$have} suku kata — lebih ".($have - $need)
-                .'. Bila tiap not punya suku kata sendiri: pisahkan not dengan spasi, mis. [5 4], atau kelompokkan di syl, mis. not [54] + syl [da- mai].';
-        }
+        return ['need' => $need, 'have' => count($syls) - $dotUnderscore, 'groups' => $groups];
     }
 }

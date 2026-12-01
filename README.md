@@ -74,7 +74,7 @@ syl: Mu _ ya Tu- | han. _ _
 | `[4 3]` | garis atas menyambung, tiap not suku kata sendiri |
 | `[[..]]` / `[1 [. 1]]` | garis dobel / dobel hanya di sebagian grup |
 | `[da-]` / `[mai di]` (baris syl) | grup suku kata untuk satu grup not: `[5 4]`+`[da-]` = melisma, `[3 2]`+`[mai di]` = satu per not |
-| `(x)` | lengkung (slur) |
+| `(x)` / `([5 . .] [5) . .]` | lengkung satu kolom / menyambung beberapa kolom |
 | `\|` / `\|\|` | birama / penutup |
 | `_` (baris syl) | tanpa suku kata |
 

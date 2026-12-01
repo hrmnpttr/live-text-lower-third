@@ -57,7 +57,26 @@
 .nk-dot { width: .13em; height: .13em; border-radius: 50%; margin: .07em 0; visibility: hidden; background: currentColor; }
 .nk-dot.on { visibility: visible; }
 .nk-slurspace { height: .3em; width: 85%; }
+/* Garis lengkung di dalam tinggi .3em — kolom berlengkung tidak lebih tinggi, beam tetap sejajar */
+.nk-slurspace, .nk-sl { -webkit-box-sizing: border-box; box-sizing: border-box; }
 .nk-slur { border-bottom: .09em solid currentColor; border-radius: 0 0 60% 60%; }
+/* Lengkung beberapa kolom: awal (busur kiri) — tengah (datar) — akhir (busur kanan) */
+.nk-mid .nk-slur-start {
+  -webkit-align-self: flex-end; align-self: flex-end; width: 75%;
+  border-bottom: .09em solid currentColor; border-bottom-left-radius: 70% 100%;
+}
+.nk-mid .nk-slur-end {
+  -webkit-align-self: flex-start; align-self: flex-start; width: 75%;
+  border-bottom: .09em solid currentColor; border-bottom-right-radius: 70% 100%;
+}
+.nk-mid .nk-slur-mid { -webkit-align-self: stretch; align-self: stretch; width: auto; border-bottom: .09em solid currentColor; }
+.nk-sl { display: block; height: .3em; margin-top: auto; border-bottom: .09em solid currentColor; }
+.nk-fl .nk-sl { margin-left: -.27em; }
+.nk-fr .nk-sl { margin-right: -.27em; }
+.nk-slur-bar {
+  -webkit-align-self: stretch; align-self: stretch; width: auto; margin: 0 -.27em;
+  border-bottom: .09em solid currentColor;
+}
 .nk-syl { font-size: .6em; margin-top: .2em; font-weight: 400; line-height: 1.2; }
 .nk-bars { display: -webkit-inline-flex; display: inline-flex; }
 .nk-bar { width: .09em; height: 1.55em; background: currentColor; margin: 0 .07em; }
