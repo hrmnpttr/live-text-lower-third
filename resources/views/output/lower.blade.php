@@ -22,5 +22,6 @@
 <script src="/liturgia/js/notangka.js?v={{ filemtime(public_path('liturgia/js/notangka.js')) }}"></script>
 <script src="/liturgia/js/output.js?v={{ filemtime(public_path('liturgia/js/output.js')) }}"></script>
 <script>LiturgiaOutput.init({ page: 'lower', client: window.__CLIENT });</script>
+@include('output._lower_font')
 </body>
 </html>

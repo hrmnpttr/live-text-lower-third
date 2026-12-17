@@ -103,6 +103,8 @@ class LiveState extends Model
     public static function assetBuild(): int
     {
         $files = [
+            // Ganti font/ukuran lower third di admin → output lower reload sendiri
+            ...\App\Support\LowerFont::watchPaths(),
             public_path('liturgia/js/output.js'),
             public_path('liturgia/js/control.js'),
             public_path('liturgia/js/ws.js'),

@@ -82,6 +82,12 @@ Jumlah suku kata = jumlah kolom not (dipisah spasi; birama dan kolom titik `.` t
 
 Partitur SATB (Sopran, Alto, Tenor, Bas bertumpuk): tulis **baris Sopran saja** — layar menampilkan satu baris melodi per baris lirik.
 
+## Font lower third
+
+**Admin → Font Lower Third** (`/admin/font-lower-third`): upload file font (TTF, OTF, WOFF, WOFF2) serta atur ukuran dan tebal huruf untuk teks dan header lower third secara terpisah. Font dikirim dari server, jadi tampil sama di browser source OBS di komputer mana pun tanpa memasang font di PC itu. Teks yang terlalu panjang tetap dibatasi maksimal 1/3 tinggi layar. **Kembalikan bawaan** menghapus pengaturan dan file font.
+
+Disimpan sebagai file (`storage/app/private/lower-font.json` + `storage/app/public/lower/fonts/`), tanpa tabel atau migrasi.
+
 ## Catatan konten
 
 Repositori ini tidak menyertakan lirik lagu dari buku bernyanyi (Puji Syukur, Madah Bakti, dsb.) karena berhak cipta. Isi bank lagu dilakukan masing-masing pengguna; sekali input, lagu bisa dipanggil lewat nomor di daftar petugas.
