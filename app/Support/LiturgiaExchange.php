@@ -67,6 +67,7 @@ class LiturgiaExchange
                         'body' => $it->body,
                         'notation' => $it->notation,
                         'image_path' => $it->image_path,
+                        'images' => $it->images,
                         'background_path' => $it->background_path,
                         'display' => $it->display,
                         'title_only' => $it->title_only,
@@ -154,6 +155,9 @@ class LiturgiaExchange
             foreach ($m['items'] ?? [] as $it) {
                 $paths[] = $it['image_path'] ?? null;
                 $paths[] = $it['background_path'] ?? null;
+                foreach ((array) ($it['images'] ?? []) as $image) {
+                    $paths[] = is_string($image) ? $image : null;
+                }
             }
         }
 

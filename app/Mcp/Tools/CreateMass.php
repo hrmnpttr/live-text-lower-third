@@ -63,7 +63,7 @@ class CreateMass extends Tool
             foreach ($template?->items ?? [] as $it) {
                 $mass->items()->create(['sort' => ++$sort] + $it->only([
                     'header', 'title', 'library_item_id', 'section_index', 'body',
-                    'notation', 'image_path', 'background_path', 'display', 'title_only',
+                    'notation', 'image_path', 'images', 'background_path', 'display', 'title_only',
                 ]));
             }
             foreach ($prepared['rows'] as $row) {

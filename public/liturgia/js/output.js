@@ -115,10 +115,21 @@
     return S.rundown.items[S.state.item] || null;
   }
 
-  /* Blok gambar aktif? → tampilkan menutup layar penuh (kedua output). */
+  /* Item aktif yang boleh tampil di halaman ini. Pengaturan "Tampil di"
+     item rundown: both = kedua output, full = hanya output full
+     (proyektor/videotron), lower = hanya lower third (livestream).
+     Item untuk output lain diperlakukan seperti kosong di sini. */
+  function shownItem() {
+    var item = currentItem();
+    if (!item) return null;
+    var d = item.display || 'both';
+    return (d === 'both' || d === S.page) ? item : null;
+  }
+
+  /* Blok gambar aktif? → tampilkan menutup layar penuh (output yang diizinkan item). */
   function activeImageUrl(st) {
     if (st.mode === 'clear' || st.quick) return null;
-    var item = currentItem();
+    var item = shownItem();
     if (!item) return null;
     var b = item.blocks[st.block];
     return (b && b.type === 'img') ? b.src : null;
@@ -215,7 +226,7 @@
         pageinfo.innerHTML = '';
       };
     } else {
-      var item = currentItem();
+      var item = shownItem();
       if (!item) {
         key = 'empty';
         build = function () {
@@ -304,7 +315,7 @@
       kickerText = quick.header || '';
       block = { type: 'text', text: quick.text };
     } else {
-      var item = currentItem();
+      var item = shownItem();
       if (!item) { key = 'empty'; }
       else {
         key = 'i:' + st.item + ':b' + st.block;
@@ -394,7 +405,7 @@
     if (st.mode === 'clear' || st.mode === 'lower') return true;
     if (st.quick && (st.quick.target === 'both' || st.quick.target === 'full')) return false;
     if (activeImageUrl(st)) return false;
-    return !currentItem();
+    return !shownItem();
   }
 
   function applyStandby(st) {
@@ -438,7 +449,7 @@
     if (S.page === 'lower') applyPreset(S.state.preset);
 
     if (S.page === 'full') {
-      var bgItem = (!S.state.quick && S.state.mode !== 'clear') ? currentItem() : null;
+      var bgItem = (!S.state.quick && S.state.mode !== 'clear') ? shownItem() : null;
       setBackground(
         (bgItem && bgItem.background) ||
         (S.state.theme && S.state.theme.background) || null

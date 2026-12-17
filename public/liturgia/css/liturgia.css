@@ -344,6 +344,34 @@ body.align-right.preset-panel #lt.hidden-anim { -webkit-transform: translateX(80
 body.align-right.preset-panel #lt.hidden-anim #lt-content { -webkit-transform: translateX(34px); transform: translateX(34px); }
 body.align-center.preset-panel #lt-box { margin: 0 auto 46px; }
 
+/* ============ PRESET 12: GAMBAR (bingkai PNG 9-slice) ============ */
+/* PNG desain di storage/app/public/lower/frame.png; potongan sudut, tebal,
+   padding, margin, dan warna teks diatur di frame.json (lihat OutputController::lowerFrame).
+   Sudut PNG tidak gepeng saat box melebar/meninggi mengikuti teks.
+   Belum ada PNG (body tanpa .has-frame) → tampil seperti box glass. */
+body.preset-gambar #lt-box {
+  background: var(--tint);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 14px;
+  margin: 0 110px 46px;
+}
+body.preset-gambar.has-frame #lt-box {
+  background: none; border-radius: 0;
+  margin: var(--frame-margin, 0 110px 46px);
+  padding: var(--frame-pad, 8px 16px);
+  border-style: solid; border-color: transparent;
+  border-width: var(--frame-w, 40px);
+  border-image-source: var(--frame-img);
+  border-image-slice: var(--frame-slice, 40) fill;
+  border-image-repeat: stretch;
+}
+body.preset-gambar.has-frame #lt { color: var(--frame-color, inherit); }
+body.preset-gambar.has-frame #lt-kicker { color: var(--frame-kicker, var(--badge, var(--acc))); }
+body.preset-gambar #lt-content { transition-delay: .18s; }
+body.preset-gambar #lt.hidden-anim #lt-content { -webkit-transform: translateY(14px); transform: translateY(14px); }
+body.align-left.preset-gambar #lt-box { margin-right: 28%; }
+body.align-right.preset-gambar #lt-box { margin-left: 28%; }
+
 /* ============ NOT ANGKA ============ */
 /* Gaya kolom/garis not angka ada di notangka.css (dipakai juga oleh pratinjau admin). */
 

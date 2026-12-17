@@ -100,7 +100,7 @@ class ControlController extends Controller
                 if (in_array($preset, [
                     'transparan', 'scrim', 'glass', 'solid',
                     'emas', 'reveal', 'bertingkat', 'pita', 'panel',
-                    'timpa', 'plakat',
+                    'timpa', 'plakat', 'gambar',
                 ], true)) {
                     $state->preset = $preset;
                 }

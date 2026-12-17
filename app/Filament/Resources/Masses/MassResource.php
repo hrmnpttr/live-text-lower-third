@@ -114,12 +114,24 @@ class MassResource extends Resource
                         ->searchable()
                         ->placeholder('(ikut background tema)')
                         ->helperText('Galeri diambil dari storage/app/public/backgrounds — tambah gambar lewat upload background di menu Tema, atau salin file ke folder itu.'),
+                    \Filament\Forms\Components\FileUpload::make('images')
+                        ->label('Gambar / slide full layar (opsional)')
+                        ->image()
+                        ->multiple()
+                        ->reorderable()
+                        ->appendFiles()
+                        ->panelLayout('grid')
+                        ->disk('public')
+                        ->directory('rundown')
+                        ->maxSize(10240)
+                        ->helperText('Mis. thumbnail pembukaan, atau slide PPT (PowerPoint: File → Export → PNG, 1920×1080). Tiap gambar = satu langkah next/prev, urut sesuai susunan di sini (bisa digeser). Gambar menutup layar penuh di output yang dipilih pada "Tampil di" — pilih "Full layar saja" agar slide tidak menutupi livestream.'),
                     \Filament\Forms\Components\FileUpload::make('image_path')
-                        ->label('Gambar full layar (opsional)')
+                        ->label('Gambar full layar (isian lama, satu gambar)')
                         ->image()
                         ->disk('public')
                         ->directory('rundown')
-                        ->helperText('Mis. thumbnail YouTube untuk pembukaan. Tampil menutup layar penuh di KEDUA output (termasuk lower third). Idealnya 1920×1080.'),
+                        ->hidden(fn ($state): bool => blank($state))
+                        ->helperText('Tetap tampil sebagai slide pertama. Untuk gambar baru pakai kolom slide di atas.'),
                     Select::make('display')
                         ->label('Tampil di')
                         ->options([

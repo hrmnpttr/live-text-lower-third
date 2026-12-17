@@ -125,6 +125,7 @@ details summary { cursor: pointer; color: #9aa1b0; font-size: 13px; }
             <option value="timpa">Pita timpa</option>
             <option value="plakat">Plakat tengah</option>
             <option value="panel">Panel</option>
+            <option value="gambar" title="Bingkai dari PNG desain — upload di Admin → Bingkai Lower Third">Gambar (PNG)</option>
           </select>
         </div>
         <div>

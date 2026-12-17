@@ -9,11 +9,12 @@ class MassItem extends Model
 {
     protected $fillable = [
         'mass_id', 'sort', 'header', 'title', 'library_item_id',
-        'section_index', 'body', 'notation', 'image_path', 'background_path', 'display', 'title_only',
+        'section_index', 'body', 'notation', 'image_path', 'images', 'background_path', 'display', 'title_only',
     ];
 
     protected $casts = [
         'title_only' => 'boolean',
+        'images' => 'array',
     ];
 
     public function mass(): BelongsTo
@@ -66,16 +67,19 @@ class MassItem extends Model
             $blocks[] = ['type' => 'text', 'text' => $text];
         }
 
-        if ($this->title_only || ($blocks === [] && ! $this->image_path)) {
+        $imagePaths = $this->imagePaths();
+
+        if ($this->title_only || ($blocks === [] && $imagePaths === [])) {
             $blocks = [['type' => 'text', 'text' => $title ?: ($this->header ?: '')]];
         }
 
-        // Gambar full layar (thumbnail YouTube, poster) — jadi blok pertama
-        if ($this->image_path) {
-            array_unshift($blocks, [
+        // Gambar/slide full layar (thumbnail, poster, ekspor PPT) — jadi blok
+        // pertama, urut sesuai upload; tiap gambar = satu langkah next/prev.
+        if ($imagePaths !== []) {
+            $blocks = array_merge(array_map(fn (string $path) => [
                 'type' => 'img',
-                'src' => asset('storage/'.$this->image_path),
-            ]);
+                'src' => asset('storage/'.$path),
+            ], $imagePaths), $blocks);
         }
 
         return [
@@ -87,6 +91,19 @@ class MassItem extends Model
             'background' => $this->background_path ? asset('storage/'.$this->background_path) : null,
             'blocks' => array_values($blocks),
         ];
+    }
+
+    /**
+     * Semua gambar full layar item: image_path lama (satu gambar) dulu,
+     * lalu daftar slide di kolom images.
+     *
+     * @return array<int, string>
+     */
+    public function imagePaths(): array
+    {
+        $paths = array_merge([$this->image_path], (array) ($this->images ?? []));
+
+        return array_values(array_filter($paths, fn ($p) => is_string($p) && $p !== ''));
     }
 
     /**

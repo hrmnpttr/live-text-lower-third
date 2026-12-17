@@ -112,6 +112,8 @@ class LiveState extends Model
             resource_path('views/output/full.blade.php'),
             resource_path('views/output/lower.blade.php'),
             resource_path('views/control.blade.php'),
+            // Ganti PNG/JSON bingkai preset "gambar" → output lower reload sendiri
+            ...\App\Support\LowerFrame::absolutePaths(),
         ];
 
         return (int) max(array_map(fn (string $f) => (int) @filemtime($f), $files));

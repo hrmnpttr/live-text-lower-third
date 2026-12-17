@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\LowerFrame;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
@@ -14,7 +15,11 @@ class OutputController extends Controller
 
     public function lower()
     {
-        return view('output.lower', ['client' => $this->clientConfig()]);
+        return view('output.lower', [
+            'client' => $this->clientConfig(),
+            // Bingkai PNG preset "gambar" (Admin → Bingkai Lower Third)
+            'frame' => LowerFrame::forOutput(),
+        ]);
     }
 
     public function check(Request $request)
